@@ -93,6 +93,18 @@ class TriageTest {
     }
 
     @Test
+    fun `the second line is the sentence as it was likely said, kept only when it is a repair of what was heard`() = runTest {
+        assertEquals("open Spotify", Triage.parse("REQUEST\nopen Spotify", Moment.Idle).heardAs)
+        assertEquals(null, Triage.parse("REQUEST\nopen Spotify", working).heardAs)
+        suspend fun heardAs(heard: String, reply: String) = Triage({ _, scene -> Triage.parse(reply, scene.moment) }).classify(heard, Scene(Moment.Idle)).heardAs
+        assertEquals("send a message to Epaphras", heardAs("send a message to a path rest", "REQUEST\nsend a message to Epaphras"))
+        assertEquals("open Chrome", heardAs("open crumb", "REQUEST\nopen Chrome"))
+        assertEquals(null, heardAs("Open the clock.", "REQUEST\nopen the clock"))
+        assertEquals(null, heardAs("did you eat already", "IGNORE\nThe user is talking to someone else about food and not to the assistant at all."))
+        assertEquals(null, heardAs("we talked about the weather for an hour", "IGNORE\nopen Spotify"))
+    }
+
+    @Test
     fun `while idle the judge is given longer, and still not for ever`() = runTest {
         val twoSeconds = UtteranceJudge { _, _ -> delay(2000); Verdict(SpeechKind.REQUEST) }
         val idle = Scene(Moment.Idle)

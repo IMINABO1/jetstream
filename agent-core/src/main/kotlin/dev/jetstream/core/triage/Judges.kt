@@ -106,7 +106,7 @@ class OpenAiJudge(
                 "instructions" to Triage.prompt(scene.moment),
                 "input" to Triage.describe(scene, utterance),
                 "reasoning" to mapOf("effort" to "none"),
-                "max_output_tokens" to 60,
+                "max_output_tokens" to 120,
                 "store" to false,
             ),
             http,

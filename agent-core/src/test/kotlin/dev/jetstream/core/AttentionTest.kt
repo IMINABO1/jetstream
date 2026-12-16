@@ -8,6 +8,7 @@ import dev.jetstream.core.agent.UtteranceJudge
 import dev.jetstream.core.agent.Verdict
 import dev.jetstream.core.attention.Attention
 import dev.jetstream.core.attention.Hearing
+import dev.jetstream.core.attention.Known
 import dev.jetstream.core.attention.Moment
 import dev.jetstream.core.attention.Scene
 import dev.jetstream.core.attention.Utterance
@@ -87,6 +88,35 @@ class AttentionTest {
         val unsorted = mutableListOf<String>()
         Attention({ null }, clock = { currentTime }, judging = { unsorted += it }).hear("find me a cheap flight to Accra", Moment.Idle)
         assertEquals(emptyList(), unsorted)
+    }
+
+    @Test
+    fun `a sentence the judge repaired is acted on as repaired, and shown first when it would reach someone`() = runTest {
+        val judge = UtteranceJudge { said, _ ->
+            when (said) {
+                "open spot if I and play jazz" -> Verdict(SpeechKind.REQUEST, heardAs = "open Spotify and play jazz", source = "judge")
+                "send a message to a path rest" -> Verdict(SpeechKind.REQUEST, heardAs = "send a message to Epaphras", source = "judge")
+                else -> Verdict(SpeechKind.REQUEST, heardAs = said, source = "judge")
+            }
+        }
+        val attention = Attention({ Triage(judge) }, clock = { currentTime })
+        assertEquals(Hearing.Start("open Spotify and play jazz"), attention.hear("open spot if I and play jazz", Moment.Idle))
+        // The repair may have picked the wrong person, and a message cannot be taken back.
+        assertEquals(Hearing.Offer("send a message to Epaphras"), attention.hear("send a message to a path rest", Moment.Idle))
+        assertEquals(Hearing.Start("send Tunde a message saying hello"), attention.hear("send Tunde a message saying hello", Moment.Idle))
+    }
+
+    @Test
+    fun `the judge is told the apps, the names and the recognizer's other readings, but not during a task`() = runTest {
+        val seen = mutableListOf<Scene>()
+        val judge = UtteranceJudge { _, scene -> seen += scene; Verdict(SpeechKind.IGNORE, source = "judge") }
+        val attention = Attention({ Triage(judge) }, { listOf("Spotify") }, { currentTime }, names = { listOf("Epaphras") })
+        attention.hear(Utterance("find a path rest", alternatives = listOf("find a path rest", "find Epaphras"))) { Moment.Idle }
+        attention.hear(Utterance("not that one")) { working }
+        assertEquals(Known(listOf("Spotify"), listOf("Epaphras"), listOf("find a path rest", "find Epaphras")), seen[0].known)
+        assertEquals(null, seen[1].known)
+        val told = Triage.describe(seen[0], "find a path rest")
+        assertTrue("Installed apps: Spotify" in told && "Names on screen or used before: Epaphras" in told && "Other readings from the recognizer: \"find Epaphras\"" in told, told)
     }
 
     @Test

@@ -16,7 +16,13 @@ import kotlinx.coroutines.coroutineScope
  * One finished sentence. [vouched] means that something else has already judged it to be for JetStream, as the GPT-Live
  * engine does. [voice] compares it with the enrolled voice, and is asked only when the answer could matter.
  */
-class Utterance(val text: String, val vouched: Boolean = false, val voice: suspend () -> VoiceMatch = { VoiceMatch.UNKNOWN }) {
+class Utterance(
+    val text: String,
+    val vouched: Boolean = false,
+    /** Every reading the recognizer offered, best first. */
+    val alternatives: List<String> = emptyList(),
+    val voice: suspend () -> VoiceMatch = { VoiceMatch.UNKNOWN },
+) {
     /** How it was settled, for the log: what the sorter said and how long it took, and what the voice was found to be. */
     var verdict: Verdict? = null
         internal set
@@ -73,11 +79,12 @@ class Attention(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     /** Called when an idle sentence goes to the sorter, so that whoever would act on it can get ready meanwhile. */
     private val judging: (String) -> Unit = {},
+    /** Names that may be said: people and chats on screen or in recent requests. */
+    private val names: () -> List<String> = { emptyList() },
 ) {
     private class Past(val request: String, val reply: String, val at: Long)
 
     private val past = ArrayDeque<Past>()
-    private val heard = ArrayDeque<Past>()
     private var activeAt: Long? = null
     private var attendUntil = Long.MIN_VALUE
     private var stops = 0
@@ -107,7 +114,6 @@ class Attention(
     fun forget() {
         stopped()
         past.clear()
-        heard.clear()
         activeAt = null
     }
 
@@ -125,34 +131,17 @@ class Attention(
             val addressed = call?.sure == true || utterance.vouched || clock() < attendUntil
             val voice = async { voiceOf(utterance) }
             // The sorter is given the name too, to tell whether JetStream was spoken to or about.
-            val sort: suspend () -> SpeechKind = { sort(utterance, before).kind }
+            val sort: suspend () -> Verdict = { sort(utterance, before) }
             when (before) {
                 Moment.Idle -> idle(said, addressed, sort, voice::await)
-                is Moment.Working -> working(said, addressed, { sort(utterance, before) }, voice::await)
+                is Moment.Working -> working(said, addressed, sort, voice::await)
                 is Moment.Asking -> asking(said, addressed, sort, voice::await)
                 is Moment.Confirming -> confirming(said, voice::await)
             }.also { voice.cancel() }
         }
         if (stops != stopsBefore) return Hearing.Ignore
         val now = moment()
-        return (if (continues(before, now)) hearing else late(hearing, now)).also {
-            if (it.accepted()) attendUntil = Long.MIN_VALUE
-            remember(utterance.text.trim(), it)
-        }
-    }
-
-    /** Kept in memory only, for the judge of the next sentences, and dropped after [HEARD_FOR_MS]. */
-    private fun remember(said: String, hearing: Hearing) {
-        val taken = when (hearing) {
-            Hearing.Ignore -> "ignored, not for JetStream"
-            is Hearing.Start -> "taken as a request"
-            is Hearing.Offer -> "unclear, the user was asked"
-            is Hearing.Answer -> "taken as the answer"
-            is Hearing.Correct, is Hearing.Add, is Hearing.Reply -> "taken as meant for the task"
-            else -> return
-        }
-        if (said.isNotEmpty()) heard.addLast(Past(said, taken, clock()))
-        while (heard.size > HEARD) heard.removeFirst()
+        return (if (continues(before, now)) hearing else late(hearing, now)).also { if (it.accepted()) attendUntil = Long.MIN_VALUE }
     }
 
     private suspend fun called(utterance: Utterance, moment: Moment): Hearing {
@@ -161,7 +150,7 @@ class Attention(
         return Hearing.Attend
     }
 
-    private suspend fun idle(said: String, addressed: Boolean, sort: suspend () -> SpeechKind, voice: suspend () -> VoiceMatch): Hearing {
+    private suspend fun idle(said: String, addressed: Boolean, sort: suspend () -> Verdict, voice: suspend () -> VoiceMatch): Hearing {
         if (Triage.isHum(said) || SpokenCommand.of(said) == SpokenCommand.PAUSE) return Hearing.Ignore
         if (Triage.words(said) in NEVER_MIND) {
             attendUntil = Long.MIN_VALUE
@@ -172,11 +161,15 @@ class Attention(
         val clear = addressed || isPlainCommand(said) || DeviceRequest.isOne(said, appNames())
         if (clear) return if (voice() == VoiceMatch.DIFFERENT) Hearing.Offer(said) else Hearing.Start(said)
         if (sorter() != null) judging(said)
-        val kind = sort()
+        val verdict = sort()
+        val kind = verdict.kind
+        val meant = verdict.heardAs?.let { CalledByName.find(it)?.rest?.takeIf(String::isNotBlank) ?: it } ?: said
+        // A repaired sentence that would reach someone else is shown first: the repair may have picked the wrong name.
+        val checkFirst = verdict.heardAs != null && REACHES_OTHERS.containsMatchIn(meant.lowercase())
         return when {
-            kind == SpeechKind.REQUEST -> if (voice() == VoiceMatch.DIFFERENT) Hearing.Offer(said) else Hearing.Start(said)
+            kind == SpeechKind.REQUEST -> if (checkFirst || voice() == VoiceMatch.DIFFERENT) Hearing.Offer(meant) else Hearing.Start(meant)
             kind == SpeechKind.IGNORE || voice() == VoiceMatch.DIFFERENT -> Hearing.Ignore
-            else -> Hearing.Offer(said)
+            else -> Hearing.Offer(meant)
         }
     }
 
@@ -203,16 +196,17 @@ class Attention(
         }
     }
 
-    private suspend fun asking(said: String, addressed: Boolean, sort: suspend () -> SpeechKind, voice: suspend () -> VoiceMatch): Hearing {
+    private suspend fun asking(said: String, addressed: Boolean, sort: suspend () -> Verdict, voice: suspend () -> VoiceMatch): Hearing {
         if (Triage.isHum(said) || SpokenCommand.of(said) == SpokenCommand.PAUSE) return Hearing.Ignore
         if (addressed && voice() != VoiceMatch.DIFFERENT) return Hearing.Answer(said)
-        val kind = sort()
+        val verdict = sort()
+        val meant = verdict.heardAs ?: said
         val stranger = voice() == VoiceMatch.DIFFERENT
-        return when (kind) {
+        return when (verdict.kind) {
             SpeechKind.STOP -> Hearing.Stop
             SpeechKind.IGNORE -> Hearing.Ignore
-            SpeechKind.ANSWER -> if (stranger) Hearing.Offer(said) else Hearing.Answer(said)
-            else -> if (stranger) Hearing.Ignore else Hearing.Offer(said)
+            SpeechKind.ANSWER -> if (stranger) Hearing.Offer(meant) else Hearing.Answer(meant)
+            else -> if (stranger) Hearing.Ignore else Hearing.Offer(meant)
         }
     }
 
@@ -234,20 +228,22 @@ class Attention(
     private suspend fun sort(utterance: Utterance, moment: Moment): Verdict {
         val sorter = sorter()
         val verdict = when {
-            sorter != null -> sorter.classify(utterance.text.trim(), scene(moment))
+            sorter != null -> sorter.classify(utterance.text.trim(), scene(moment, utterance))
             moment is Moment.Working -> Verdict(SpeechKind.CORRECTION, source = "sorting is off")
             else -> Verdict(SpeechKind.UNSURE, source = "sorting is off")
         }
         return verdict.also { utterance.verdict = it }
     }
 
-    private fun scene(moment: Moment): Scene {
+    private suspend fun scene(moment: Moment, utterance: Utterance): Scene {
         val now = clock()
+        // During a task the judge is told the task alone, which is what its prompt was measured with.
+        val known = if (moment is Moment.Working) null else Known(appNames(), names(), utterance.alternatives)
         return Scene(
             moment,
             past.filter { now - it.at < STALE_MS }.map { Exchange(it.request, it.reply, (now - it.at) / 1000) },
             activeAt?.let { (now - it) / 1000 },
-            heard.filter { now - it.at < HEARD_FOR_MS }.map { Earlier(it.request, it.reply, (now - it.at) / 1000) },
+            known,
         )
     }
 
@@ -306,8 +302,7 @@ class Attention(
         /** How long after a reply that ended in a question "yes" is still taken for the answer to it. */
         const val REPLY_WITHIN_MS = 30_000L
         private const val REMEMBERED = 3
-        private const val HEARD = 6
-        private const val HEARD_FOR_MS = 90_000L
+        private val REACHES_OTHERS = Regex("\\b(send|message|text|email|mail|call|ring|phone|pay|transfer|post|reply|share|delete|remove)\\b")
         private const val STALE_MS = 5 * 60_000L
 
         private val STOPPING = setOf("stop", "no", "please", "now", "wait", "just", "it", "that", "ok", "okay", "everything")

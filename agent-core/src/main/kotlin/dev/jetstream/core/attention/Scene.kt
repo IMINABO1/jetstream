@@ -18,17 +18,13 @@ sealed interface Moment {
 /** One finished request and what JetStream said at the end of it. */
 data class Exchange(val request: String, val reply: String, val secondsAgo: Long)
 
-/** Something heard a moment ago and what was made of it: [taken] reads "taken as a request", "ignored" and so on. */
-data class Earlier(val said: String, val taken: String, val secondsAgo: Long)
-
-/**
- * [moment] and what came just before it: everything the judge is told besides the words themselves. [heard] is what
- * was said in the last minute or so, oldest first, whoever it was for: a sentence that goes on from talk between people
- * is not for JetStream either, however much it sounds like an order by itself.
- */
+/** [moment] and what came just before it: everything the judge is told besides the words themselves. */
 data class Scene(
     val moment: Moment,
     val recent: List<Exchange> = emptyList(),
     val activeSecondsAgo: Long? = null,
-    val heard: List<Earlier> = emptyList(),
+    val known: Known? = null,
 )
+
+/** What helps to work out a sentence the recognizer got wrong: the apps, the names it could have been, and the recognizer's other readings. */
+data class Known(val apps: List<String> = emptyList(), val names: List<String> = emptyList(), val alternatives: List<String> = emptyList())

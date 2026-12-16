@@ -3146,5 +3146,146 @@
     }
    ]
   }
- ]
+ ],
+ "mishearings": {
+  "apps": [
+   "WhatsApp",
+   "Telegram",
+   "Spotify",
+   "YouTube",
+   "Chrome",
+   "Gmail",
+   "Clock",
+   "Settings",
+   "Camera",
+   "Calendar",
+   "Maps"
+  ],
+  "names": [
+   "Epaphras",
+   "Tunde",
+   "Adaeze",
+   "Chidi",
+   "Ngozi",
+   "Family group"
+  ],
+  "rows": [
+   {
+    "said": "send a message to a path rest",
+    "meant": "send a message to Epaphras"
+   },
+   {
+    "said": "send a message to epilepsy saying I'm on my way",
+    "meant": "send a message to Epaphras saying I'm on my way"
+   },
+   {
+    "said": "open what's up",
+    "meant": "open WhatsApp"
+   },
+   {
+    "said": "open spot if I",
+    "meant": "open Spotify"
+   },
+   {
+    "said": "message today I'll be late",
+    "meant": "message Tunde I'll be late"
+   },
+   {
+    "said": "call a days a",
+    "meant": "call Adaeze"
+   },
+   {
+    "said": "open you tube and search for afro beats",
+    "meant": "open YouTube and search for afrobeats"
+   },
+   {
+    "said": "turn on blue tooth",
+    "meant": "turn on Bluetooth"
+   },
+   {
+    "said": "said a timer for ten minutes",
+    "meant": "set a timer for ten minutes"
+   },
+   {
+    "said": "open the sittings",
+    "meant": "open the settings"
+   },
+   {
+    "said": "go to wife i settings",
+    "meant": "go to wifi settings"
+   },
+   {
+    "said": "send cheery a message",
+    "meant": "send Chidi a message"
+   },
+   {
+    "said": "text and go see I'm outside",
+    "meant": "text Ngozi I'm outside"
+   },
+   {
+    "said": "open telegram and find a path rose",
+    "meant": "open Telegram and find Epaphras"
+   },
+   {
+    "said": "scroll dawn",
+    "meant": "scroll down"
+   },
+   {
+    "said": "tune on dark mode",
+    "meant": "turn on dark mode"
+   },
+   {
+    "said": "open crumb",
+    "meant": "open Chrome"
+   },
+   {
+    "said": "said an alarm for six thirty",
+    "meant": "set an alarm for six thirty"
+   },
+   {
+    "said": "what's up to day and tell him I'm coming",
+    "meant": "WhatsApp Tunde and tell him I'm coming"
+   },
+   {
+    "said": "open g male",
+    "meant": "open Gmail"
+   },
+   {
+    "said": "open the clock"
+   },
+   {
+    "said": "what's the weather tomorrow"
+   },
+   {
+    "said": "send Tunde a message saying I'm outside"
+   },
+   {
+    "said": "did you eat already"
+   },
+   {
+    "said": "pass me the salt"
+   },
+   {
+    "said": "I went down that path yesterday"
+   },
+   {
+    "said": "today was a long day"
+   },
+   {
+    "said": "she has epilepsy"
+   },
+   {
+    "said": "what's up with you"
+   },
+   {
+    "said": "take a screenshot"
+   },
+   {
+    "said": "can you open the sound settings"
+   },
+   {
+    "said": "he was cheery this morning"
+   }
+  ]
+ }
 }
