@@ -140,6 +140,10 @@ class Triage(
                         .append(it.reply.take(MAX_QUOTE)).append("\"\n")
                 }
                 scene.activeSecondsAgo?.let { append("JetStream last said something ").append(it).append(" s ago.\n") }
+                if (scene.heard.isNotEmpty()) append("Heard just before, oldest first:\n")
+                scene.heard.forEach {
+                    append("- ").append(it.secondsAgo).append(" s ago, ").append(it.taken).append(": \"").append(it.said.take(MAX_QUOTE)).append("\"\n")
+                }
             }
             append("Heard: \"").append(utterance).append('"')
         }

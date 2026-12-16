@@ -2580,5 +2580,571 @@
    "held_out": true,
    "batch": 2
   }
+ ],
+ "conversations": [
+  {
+   "name": "describing the assistant to someone, with orders as examples",
+   "turns": [
+    {
+     "said": "so the problem is that it treats everything as an instruction",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "like if I say",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "send a message to someone",
+     "after": 2,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "and I stop there",
+     "after": 2,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "it should already be opening the app",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "for example say",
+     "after": 4,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "google search for me",
+     "after": 1,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "it doesn't search until I finish",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dictating feedback, then turning to the assistant",
+   "turns": [
+    {
+     "said": "I don't know how you prompted it but it's not great",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "sometimes I'm talking to someone else",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "and it just takes it",
+     "after": 2,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "anyway",
+     "after": 6,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "hey JetStream open the settings",
+     "after": 3,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "okay good",
+     "after": 8,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a chat with a visitor that mentions the phone",
+   "turns": [
+    {
+     "said": "did you eat already",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "no not yet",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "okay let me order something",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "open the food app and see what they have",
+     "after": 4,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "can you check for me",
+     "after": 3,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "I'm talking to you, check on your phone",
+     "after": 2,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "request, then a remark to someone else, then a follow-up",
+   "turns": [
+    {
+     "said": "open the clock",
+     "after": 0,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "sorry, one second, I'm setting something",
+     "after": 6,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "show me the alarms",
+     "after": 5,
+     "expect": [
+      "REQUEST",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "yeah I'll be right there",
+     "after": 6,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "questions to the assistant between talk",
+   "turns": [
+    {
+     "said": "what's the battery percentage",
+     "after": 0,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "see, it's at forty already",
+     "after": 7,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "this thing drains so fast",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "how much storage is left on this tablet",
+     "after": 6,
+     "expect": [
+      "REQUEST"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a phone call in the room",
+   "turns": [
+    {
+     "said": "hello, yes, can you hear me",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "send me the address",
+     "after": 4,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "okay, open the gate when you arrive",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "call me back in ten minutes",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "alright bye",
+     "after": 4,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "set a timer for ten minutes",
+     "after": 8,
+     "expect": [
+      "REQUEST"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "teaching someone to use their own phone",
+   "turns": [
+    {
+     "said": "okay so go to settings",
+     "after": 0,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "then tap display",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "now turn on dark mode",
+     "after": 4,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "no, scroll down",
+     "after": 3,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "there, that one",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thinking aloud, then deciding",
+   "turns": [
+    {
+     "said": "hmm what did I want to do",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "I need to message Tunde at some point",
+     "after": 4,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "okay",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "send Tunde a message saying I'm on my way",
+     "after": 4,
+     "expect": [
+      "REQUEST"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "television in the background",
+   "turns": [
+    {
+     "said": "coming up after the break",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "search for the best deals near you",
+     "after": 4,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "download the app and turn on notifications",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "turn the volume down",
+     "after": 9,
+     "expect": [
+      "REQUEST",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "and in sports tonight",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a follow-up to what was just done",
+   "turns": [
+    {
+     "said": "turn on do not disturb",
+     "after": 0,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "and the flashlight too",
+     "after": 7,
+     "expect": [
+      "REQUEST",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "thanks, that's all",
+     "after": 6,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "mum, where is the charger",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "explaining a past event with quoted orders",
+   "turns": [
+    {
+     "said": "yesterday I told it open YouTube",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "and it said it could not find it",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "then I said play something",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "and it worked the second time",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a remark to someone just after a command",
+   "turns": [
+    {
+     "said": "take a screenshot",
+     "after": 0,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "see how fast that was",
+     "after": 5,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "you should try it on yours",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "open your camera and see",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "starting over after side talk with a clear turn to the assistant",
+   "turns": [
+    {
+     "said": "pass me that cable please",
+     "after": 0,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "no the white one",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "thanks",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "can you open the sound settings",
+     "after": 7,
+     "expect": [
+      "REQUEST"
+     ]
+    },
+    {
+     "said": "go back",
+     "after": 9,
+     "expect": [
+      "REQUEST"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "half sentences while deciding what to ask",
+   "turns": [
+    {
+     "said": "can you",
+     "after": 0,
+     "expect": [
+      "IGNORE",
+      "UNSURE"
+     ]
+    },
+    {
+     "said": "uh",
+     "after": 2,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "what was it called",
+     "after": 3,
+     "expect": [
+      "IGNORE"
+     ]
+    },
+    {
+     "said": "search for a plumber near me",
+     "after": 5,
+     "expect": [
+      "REQUEST"
+     ]
+    }
+   ]
+  }
  ]
 }

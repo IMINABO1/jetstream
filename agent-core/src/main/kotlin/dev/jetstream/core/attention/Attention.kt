@@ -77,6 +77,7 @@ class Attention(
     private class Past(val request: String, val reply: String, val at: Long)
 
     private val past = ArrayDeque<Past>()
+    private val heard = ArrayDeque<Past>()
     private var activeAt: Long? = null
     private var attendUntil = Long.MIN_VALUE
     private var stops = 0
@@ -106,6 +107,7 @@ class Attention(
     fun forget() {
         stopped()
         past.clear()
+        heard.clear()
         activeAt = null
     }
 
@@ -133,7 +135,24 @@ class Attention(
         }
         if (stops != stopsBefore) return Hearing.Ignore
         val now = moment()
-        return (if (continues(before, now)) hearing else late(hearing, now)).also { if (it.accepted()) attendUntil = Long.MIN_VALUE }
+        return (if (continues(before, now)) hearing else late(hearing, now)).also {
+            if (it.accepted()) attendUntil = Long.MIN_VALUE
+            remember(utterance.text.trim(), it)
+        }
+    }
+
+    /** Kept in memory only, for the judge of the next sentences, and dropped after [HEARD_FOR_MS]. */
+    private fun remember(said: String, hearing: Hearing) {
+        val taken = when (hearing) {
+            Hearing.Ignore -> "ignored, not for JetStream"
+            is Hearing.Start -> "taken as a request"
+            is Hearing.Offer -> "unclear, the user was asked"
+            is Hearing.Answer -> "taken as the answer"
+            is Hearing.Correct, is Hearing.Add, is Hearing.Reply -> "taken as meant for the task"
+            else -> return
+        }
+        if (said.isNotEmpty()) heard.addLast(Past(said, taken, clock()))
+        while (heard.size > HEARD) heard.removeFirst()
     }
 
     private suspend fun called(utterance: Utterance, moment: Moment): Hearing {
@@ -228,6 +247,7 @@ class Attention(
             moment,
             past.filter { now - it.at < STALE_MS }.map { Exchange(it.request, it.reply, (now - it.at) / 1000) },
             activeAt?.let { (now - it) / 1000 },
+            heard.filter { now - it.at < HEARD_FOR_MS }.map { Earlier(it.request, it.reply, (now - it.at) / 1000) },
         )
     }
 
@@ -286,6 +306,8 @@ class Attention(
         /** How long after a reply that ended in a question "yes" is still taken for the answer to it. */
         const val REPLY_WITHIN_MS = 30_000L
         private const val REMEMBERED = 3
+        private const val HEARD = 6
+        private const val HEARD_FOR_MS = 90_000L
         private const val STALE_MS = 5 * 60_000L
 
         private val STOPPING = setOf("stop", "no", "please", "now", "wait", "just", "it", "that", "ok", "okay", "everything")
