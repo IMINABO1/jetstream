@@ -10,10 +10,10 @@ class SpeechHintsTest {
     fun `the wake phrase comes first, then apps, then names on screen and in recent requests`() {
         val hints = SpeechHints.of(
             apps = listOf("WhatsApp", "Spotify"),
-            onScreen = listOf("Epaphras", "Family group", "You: see you at 5", "12:40", "typing a long sentence that is no name at all", "search"),
+            onScreen = listOf("Olumide", "Family group", "You: see you at 5", "12:40", "typing a long sentence that is no name at all", "search"),
             recent = listOf("send Tunde a message saying I'm outside", "Open the clock"),
         )
-        assertEquals(listOf("JetStream", "Hey JetStream", "WhatsApp", "Spotify", "Epaphras", "Family group", "Tunde"), hints)
+        assertEquals(listOf("JetStream", "Hey JetStream", "WhatsApp", "Spotify", "Olumide", "Family group", "Tunde"), hints)
     }
 
     @Test

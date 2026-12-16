@@ -1,0 +1,3 @@
+[mcp_servers.jetstream]
+command = "python"
+args = ["tools/jetstream-mcp/server.py"]

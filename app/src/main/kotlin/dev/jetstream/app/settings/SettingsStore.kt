@@ -74,6 +74,8 @@ data class AppSettings(
     val stepCap: Int = 40,
     val blockedApps: String = SafetyPolicy.DEFAULT_BLOCKED_PATTERNS.joinToString("\n"),
     val confirmRisky: Boolean = true,
+    /** Stop before a send, post or call when the request may have been misheard. */
+    val checkUnsureSends: Boolean = false,
     val riskyTerms: String = RiskGate.DEFAULT_TERMS.joinToString("\n"),
     /** Off by default: only deleting stops for a yes. On adds sending, posting and paying. */
     val strictApprovals: Boolean = false,
@@ -90,6 +92,8 @@ data class AppSettings(
     val onDeviceSpeech: Boolean = true,
     /** A language tag for the recognizer, such as "en-NG". Empty means the device's own language. */
     val speechLanguage: String = "",
+    /** Have the small model work out misheard names and words. It is told the installed apps and the names on screen. */
+    val repairSpeech: Boolean = false,
     /** Lets an agent on a PC, connected by USB, use the device through JetStream's tools. */
     /** OpenAI only: faster replies at a higher price. */
     val priorityTier: Boolean = false,
@@ -132,10 +136,13 @@ data class AppSettings(
 
     fun safetyPolicy() = SafetyPolicy(SafetyPolicy.parse(blockedApps))
 
-    fun riskGate(): RiskGate? = when {
-        !confirmRisky -> null
-        strictApprovals -> RiskGate(RiskGate.parse(riskyTerms) + RiskGate.STRICT_EXTRA_TERMS)
-        else -> RiskGate(RiskGate.parse(riskyTerms))
+    fun riskGate(unsure: () -> Boolean = { false }): RiskGate? {
+        val sending = if (checkUnsureSends) RiskGate.SENDING_TERMS else emptyList()
+        return when {
+            !confirmRisky -> if (sending.isEmpty()) null else RiskGate(emptyList(), sending, unsure)
+            strictApprovals -> RiskGate(RiskGate.parse(riskyTerms) + RiskGate.STRICT_EXTRA_TERMS)
+            else -> RiskGate(RiskGate.parse(riskyTerms), sending, unsure)
+        }
     }
 }
 
@@ -168,6 +175,8 @@ class SettingsStore(context: Context) {
             .putInt("stepCap", s.stepCap)
             .putString("blockedApps", s.blockedApps)
             .putBoolean("confirmRisky", s.confirmRisky)
+            .putBoolean("checkUnsureSends", s.checkUnsureSends)
+            .putBoolean("repairSpeech", s.repairSpeech)
             .putBoolean("thinking", s.thinking)
             .putBoolean("instantCommands", s.instantCommands)
             .putBoolean("learnedShortcuts", s.learnedShortcuts)
@@ -207,6 +216,8 @@ class SettingsStore(context: Context) {
             stepCap = prefs.getInt("stepCap", d.stepCap).coerceIn(5, 100),
             blockedApps = prefs.getString("blockedApps", d.blockedApps)!!,
             confirmRisky = prefs.getBoolean("confirmRisky", d.confirmRisky),
+            checkUnsureSends = prefs.getBoolean("checkUnsureSends", d.checkUnsureSends),
+            repairSpeech = prefs.getBoolean("repairSpeech", d.repairSpeech),
             riskyTerms = prefs.getString("riskyTerms", d.riskyTerms)!!.takeUnless { it == LEGACY_RISKY_TERMS } ?: d.riskyTerms,
             strictApprovals = prefs.getBoolean("strictApprovals", d.strictApprovals),
             handsFree = prefs.getBoolean(HANDS_FREE, d.handsFree),

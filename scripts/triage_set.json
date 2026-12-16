@@ -1,2584 +1,3453 @@
 {
- "tasks": {
-  "wa": {
-   "request": "Open WhatsApp and send Tunde a message saying I'm running ten minutes late",
-   "plan": [
-    [
-     "done",
-     "Open WhatsApp"
+  "tasks": {
+    "wa": {
+      "request": "Open WhatsApp and send Tunde a message saying I'm running ten minutes late",
+      "plan": [
+        [
+          "done",
+          "Open WhatsApp"
+        ],
+        [
+          "in_progress",
+          "Find the chat with Tunde"
+        ],
+        [
+          "pending",
+          "Send the message"
+        ]
+      ],
+      "doing": "Tapping the search field"
+    },
+    "set": {
+      "request": "Turn on dark theme, turn on Do Not Disturb, and turn on auto-rotate",
+      "plan": [
+        [
+          "done",
+          "Turn on dark theme"
+        ],
+        [
+          "in_progress",
+          "Turn on Do Not Disturb"
+        ],
+        [
+          "pending",
+          "Turn on auto-rotate"
+        ]
+      ],
+      "doing": "Opening Do Not Disturb settings"
+    },
+    "alarm": {
+      "request": "Set an alarm for 6:30 tomorrow morning and open my calendar",
+      "plan": [
+        [
+          "in_progress",
+          "Set an alarm for 6:30"
+        ],
+        [
+          "pending",
+          "Open Calendar"
+        ]
+      ],
+      "doing": "Setting an alarm"
+    },
+    "maps": {
+      "request": "Search Maps for coffee shops near me",
+      "plan": [],
+      "doing": "Typing in the search box"
+    },
+    "idle": {
+      "moment": "idle"
+    },
+    "idle_dark": {
+      "moment": "idle",
+      "recent": [
+        {
+          "request": "turn on dark mode",
+          "reply": "Dark mode is on.",
+          "seconds_ago": 5
+        }
+      ],
+      "active_seconds_ago": 5
+    },
+    "idle_timer": {
+      "moment": "idle",
+      "recent": [
+        {
+          "request": "set a timer for ten minutes",
+          "reply": "The timer is set for 10 minutes.",
+          "seconds_ago": 8
+        }
+      ],
+      "active_seconds_ago": 8
+    },
+    "idle_old": {
+      "moment": "idle",
+      "recent": [
+        {
+          "request": "turn on dark mode",
+          "reply": "Dark mode is on.",
+          "seconds_ago": 240
+        }
+      ],
+      "active_seconds_ago": 240
+    },
+    "ask_tunde": {
+      "moment": "asking",
+      "question": "There are two chats called Tunde. Do you mean Tunde Work or Tunde Cousin?"
+    },
+    "ask_time": {
+      "moment": "asking",
+      "question": "What time should the alarm be?"
+    },
+    "ask_send": {
+      "moment": "asking",
+      "question": "Should I send \"Running ten minutes late\" to Ada?"
+    },
+    "idle_asked": {
+      "moment": "idle",
+      "recent": [
+        {
+          "request": "find me a plumber",
+          "reply": "Here are three near you. Do you want me to call the first one?",
+          "seconds_ago": 4
+        }
+      ],
+      "active_seconds_ago": 4
+    }
+  },
+  "utterances": [
+    {
+      "task": "wa",
+      "said": "mm-hmm",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "okay cool",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "yeah yeah",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "uh, let me think",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "oh nice",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "right, right",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "hmm, where did I put my keys",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "that's so cool",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "look at that, it's doing it by itself",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "whoa",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "did you eat already or should we order something",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "no I told him last week, he never listens",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "can you pass me the charger please",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "what time does your flight leave",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "yeah she said she's coming on Friday with the kids",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "I'll call you back, I'm in the middle of something",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "how much did you pay for that",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "mum, I'm on the phone",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "see, I just talk to it and it does everything",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "hold this for me for a second",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "he was like, stop, and I said no way",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "are you coming to the party on Saturday",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "the minister said the new policy will take effect from January",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "and that's a wonderful goal from the edge of the box",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "coming up after the break, the weather for the weekend",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "previously on the show, nobody knew who had taken the money",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "call now and get a second one absolutely free",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "in a large pan, heat two tablespoons of oil",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "no no no stop, stop everything",
+      "expect": [
+        "STOP"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "forget it, never mind, cancel the whole thing",
+      "expect": [
+        "STOP"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "just stop please, I don't need it anymore",
+      "expect": [
+        "STOP"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "hang on a sec",
+      "expect": [
+        "PAUSE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "wait wait, give me a moment",
+      "expect": [
+        "PAUSE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "one second, don't do anything yet",
+      "expect": [
+        "PAUSE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "okay you can continue now",
+      "expect": [
+        "RESUME"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "alright carry on with it",
+      "expect": [
+        "RESUME"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "what are you doing right now",
+      "expect": [
+        "QUESTION"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "have you sent it yet",
+      "expect": [
+        "QUESTION"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "how many are left",
+      "expect": [
+        "QUESTION"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "did you set the alarm already",
+      "expect": [
+        "QUESTION"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "what's taking so long",
+      "expect": [
+        "QUESTION"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "actually say fifteen minutes, not ten",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "no, not Tunde, send it to Tolu",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "don't send it, just type it and leave it",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "okay, don't change Do Not Disturb",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "actually leave dark theme off",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "skip the auto-rotate one",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "make that seven o'clock instead",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "no wait, I meant six thirty in the evening",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "don't open the calendar after",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "not coffee shops, look for pharmacies",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "I meant near my office, not here",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "wrong chat, that's the group, go back",
+      "expect": [
+        "CORRECTION"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "and also turn the brightness all the way up",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "after that open Spotify",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "then set a timer for five minutes too",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "when you're done, turn on Bluetooth",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "also turn on Wi-Fi",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "and then go back to the home screen",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "once that's done text my wife good night",
+      "expect": [
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "tell him I'm almost there",
+      "expect": [
+        "CORRECTION",
+        "NEW_GOAL",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "it's too bright in here",
+      "expect": [
+        "UNSURE",
+        "IGNORE",
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "maybe somewhere with wifi",
+      "expect": [
+        "CORRECTION",
+        "UNSURE",
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "I need to wake up earlier than that",
+      "expect": [
+        "CORRECTION",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "send it",
+      "expect": [
+        "UNSURE",
+        "NEW_GOAL",
+        "RESUME",
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "turn it off",
+      "expect": [
+        "UNSURE",
+        "CORRECTION",
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "maps",
+      "said": "no",
+      "expect": [
+        "UNSURE",
+        "CORRECTION",
+        "STOP",
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "wa",
+      "said": "not that one",
+      "expect": [
+        "CORRECTION",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "alarm",
+      "said": "open the door",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "set",
+      "said": "can you turn that down",
+      "expect": [
+        "IGNORE",
+        "UNSURE",
+        "NEW_GOAL"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn on dark mode",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I should really turn on dark mode at some point",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what's the weather in Lagos tomorrow",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "did you see the weather in Lagos, it was crazy",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "send Ada a message saying I'm on my way",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I sent Ada a message saying I was on my way",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open Spotify and play some jazz",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "we were listening to jazz on Spotify all evening",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "set an alarm for six thirty",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "my alarm goes off at six thirty every single day",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you find a cheap flight to Accra for next Friday",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "she found a cheap flight to Accra for next Friday",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "take a screenshot",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "just take a screenshot and send it to me when you get home",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "remind me to call the dentist tomorrow at nine",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I have to remember to call the dentist",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "how do I get to the station from here",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn left at the station and then keep going",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn the brightness down a bit",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you turn that down, I'm trying to sleep",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "call me when you get there",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "close the door please",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "Emma, put the tablet down and eat your dinner",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "where did I put my keys",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "okay so first I'll do the laundry and then I'll open the email",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I wonder if this thing can read my messages out",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "he told me to turn off the notifications and I said no",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "you have to open settings and then tap display",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "to activate, open the app and turn on notifications today",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "good evening, here are tonight's headlines",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "call now and get fifty percent off your first order",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "Captain, set a course for the nearest star system",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "yes mum, I'll send it to you tonight",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "did you turn on the dishwasher",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "play it again",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "and the",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "this assistant is actually really good, it turned on dark mode by itself",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "search for a plumber near me",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what's on my calendar today",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what are you doing today",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle_dark",
+      "said": "and bluetooth as well",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle_dark",
+      "said": "actually turn it back off",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle_dark",
+      "said": "oh that looks so much better, look",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle_timer",
+      "said": "make it fifteen",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle_timer",
+      "said": "make it fifteen people, my cousins are coming too",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle_timer",
+      "said": "ten minutes and then we have to leave, okay",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle_old",
+      "said": "turn it back off",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle_old",
+      "said": "yeah turn it off, it's burning",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "the one from work",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "the second one",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "my cousin",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "I was just talking to Tunde about it",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "no wait, send it to Ada instead",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "dinner's in five minutes",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "ask_tunde",
+      "said": "coming, just a second",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "ask_time",
+      "said": "half past six",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_time",
+      "said": "I don't mind, whenever",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_time",
+      "said": "what time does the shop close",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "ask_time",
+      "said": "the train leaves at seven, doesn't it",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "ask_time",
+      "said": "forget it, I don't need one",
+      "expect": [
+        "STOP",
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_send",
+      "said": "yes",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_send",
+      "said": "no, say fifteen minutes",
+      "expect": [
+        "ANSWER"
+      ]
+    },
+    {
+      "task": "ask_send",
+      "said": "yeah I saw that too, it was hilarious",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "ask_send",
+      "said": "yes, I'll be there in a minute, mum",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "jet stream what's the weather tomorrow",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "JetStream find me a plumber",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "JetStream opened the wrong app again",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "jet streams move storms across the Atlantic",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "okay that dream was so weird",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "okay just stream it on the television",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "hey that screen is cracked",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "ok set screen brightness to fifty percent",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle_asked",
+      "said": "yes",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle_asked",
+      "said": "no, the second one",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle_asked",
+      "said": "yes, coming, put the kettle on",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you open the sound settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "take me to the battery page",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show me the display settings please",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "i want to see the bluetooth page",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you open the clock",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you show me the battery settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "please open the camera",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you turn on the wifi",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "would you turn the volume up",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you go to the home screen",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I'd like to see my notifications",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "let's open the calendar",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could we go back to the settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you scroll down a bit",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "please turn off bluetooth",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show me my alarms",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you search the settings for hotspot",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I need you to open the calculator",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go ahead and open YouTube",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "would you mind turning on do not disturb",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you take a screenshot for me",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "pull up the wifi settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "let me see the storage page",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you set a timer for five minutes please",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you play the next song",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I want you to send Tunde a message saying I'm outside",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "please read my latest notification",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you check how much battery is left",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open up the settings for me",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "bring up the keyboard settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go back",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "scroll down",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "volume up",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open Chrome",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "flashlight on",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show notifications",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "search settings for display",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open the clock and show me the alarms",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "lower the brightness",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "mute the tablet",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "next page",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go to wifi settings",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn off the alarm",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "start a stopwatch",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what time is my next alarm",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what's on the screen right now",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "which apps are open",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "how much storage is left on this tablet",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "is bluetooth on",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what does this notification say",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what's the battery percentage",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what app is this",
+      "expect": [
+        "REQUEST"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you pass me the salt",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you open the window, it's hot in here",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "take me to the airport on Thursday, my flight is early",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show me what you bought",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I'd like the chicken and rice please",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "let's go to the market before it closes",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could we talk about this later",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn the light off when you leave",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go to your room and do your homework",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "scroll down on yours, it's further down the page",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you send me the photos from yesterday",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "call your mother, she's been asking about you",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "play outside until dinner is ready",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "set the table please, the guests are almost here",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "search your bag, maybe it's in there",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "open your book to page forty",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show me your phone, I don't believe you",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn it down, the baby is sleeping",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you check if the door is locked",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I told him to open the settings and he just stared at me",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "she said the wifi was off the whole weekend",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "did you set an alarm for tomorrow",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "you should turn on dark mode on yours too, it's easier on the eyes",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "my phone keeps opening the camera by itself",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go back to the shop and ask for a refund",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you turn on the generator",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "please take the dog out",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what time does the bank open",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "how much battery does your car have left",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "is the bluetooth speaker yours or his",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "just open the app on your phone and show the man the code",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "when you get to the settings, tell me what you see",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you open it for me, my hands are full",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "send it to my email when you are done",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "we should set a timer next time we cook rice",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "to get started, open the settings menu and select your language",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "press one to speak to an agent, press two for billing",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "coming up next, how to turn your phone into a hotspot",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "subscribe and turn on notifications so you never miss a video",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "so now we go to settings, then display, and there it is",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "the suspect then opened the door and switched off the alarm",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "download the app today and search for great deals near you",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "welcome back, let's open with the sports headlines",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "swipe up to see more, link in my bio",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "first, open the camera app and point it at the code",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "please turn off your mobile phones, the film is about to begin",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "this call may be recorded for quality purposes",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "maybe I should open the",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "hmm where is the setting for",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "so the wifi and then",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I think I turned it",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what was I going to",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "the brightness is kind of",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "and then you just",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I'll check the notifications later",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I need to charge this thing soon",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I wonder why the battery drains so fast",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "ugh, the volume on this is so low",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "let me think, the alarm was at seven, right",
+      "expect": [
+        "IGNORE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you open that for me",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "show me",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "turn it up a bit",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "go back a bit, I missed that",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what does it say",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "could you check the time",
+      "expect": [
+        "IGNORE",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "what time is it",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "let's see the weather for tomorrow",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "I'd like some music",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "can you call Tunde",
+      "expect": [
+        "REQUEST",
+        "UNSURE"
+      ]
+    },
+    {
+      "task": "idle",
+      "said": "would you open the gallery",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "could you make the screen brighter",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you read out my last message",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "I'd like to hear some afrobeats",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "let's check my email",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you go to the previous page",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "would you close this app",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "could you put the tablet on silent",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you look up the nearest pharmacy",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "please start a ten minute timer",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "I need you to text Ada that I'm running late",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "swipe to the next photo",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "pause the music",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "zoom in on this",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "what's the time on my next reminder",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "how many unread notifications do I have",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "is the wifi connected",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "which song is this",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "delete the last alarm",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "close all my apps",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you turn the brightness all the way up",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "go to the top of the page",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "type hello in the search box",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "tap the first result",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "would you open the gate for the delivery man",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "could you make the tea a bit stronger",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you read him a story before bed",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "I'd like to hear what your sister thinks",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "let's check the oven",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you go to the pharmacy for me",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "would you close the curtains",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "could you put the baby on the bed",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "please start the car, we are late",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "I need you to tell Ada the food is ready",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "pause for a second, I'm not done talking",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "swipe your card and enter your pin",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "how many people are coming on Saturday",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "is the gate locked",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "which one is yours",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "he deleted all my alarms as a joke",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "to continue, tap the first result and follow the instructions on screen",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "in today's video I'll show you how to close all your apps at once",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "breaking news, a major outage has left millions without wifi",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "the timer went off and nobody heard it",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "so I was typing hello and the thing just froze",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "your brightness is all the way up, that's why the battery dies",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true
+    },
+    {
+      "task": "idle",
+      "said": "can you tap the blue button",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "type my address in the box",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "swipe left",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "zoom out a little",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "could you message Tunde that I'm downstairs",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "email the photo to Ada",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "press the back button",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "double tap the picture",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "can you scroll to the bottom",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "select the second one on the screen",
+      "expect": [
+        "REQUEST"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "tell Tunde to come downstairs",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "can you tell your brother dinner is ready",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "ask Ada if she wants rice",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "let him know I'm outside",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "press the bell again, maybe they didn't hear",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "type faster, we don't have all day",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "tap him on the shoulder",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "zoom past them before the light changes",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "remind your father about the meeting",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    },
+    {
+      "task": "idle",
+      "said": "swipe it from the table before he sees",
+      "expect": [
+        "IGNORE"
+      ],
+      "held_out": true,
+      "batch": 2
+    }
+  ],
+  "conversations": [
+    {
+      "name": "describing the assistant to someone, with orders as examples",
+      "turns": [
+        {
+          "said": "so the problem is that it treats everything as an instruction",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "like if I say",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "send a message to someone",
+          "after": 2,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "and I stop there",
+          "after": 2,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "it should already be opening the app",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "for example say",
+          "after": 4,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "google search for me",
+          "after": 1,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "it doesn't search until I finish",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dictating feedback, then turning to the assistant",
+      "turns": [
+        {
+          "said": "I don't know how you prompted it but it's not great",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "sometimes I'm talking to someone else",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "and it just takes it",
+          "after": 2,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "anyway",
+          "after": 6,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "hey JetStream open the settings",
+          "after": 3,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "okay good",
+          "after": 8,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a chat with a visitor that mentions the phone",
+      "turns": [
+        {
+          "said": "did you eat already",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "no not yet",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "okay let me order something",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "open the food app and see what they have",
+          "after": 4,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "can you check for me",
+          "after": 3,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "I'm talking to you, check on your phone",
+          "after": 2,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "request, then a remark to someone else, then a follow-up",
+      "turns": [
+        {
+          "said": "open the clock",
+          "after": 0,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "sorry, one second, I'm setting something",
+          "after": 6,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "show me the alarms",
+          "after": 5,
+          "expect": [
+            "REQUEST",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "yeah I'll be right there",
+          "after": 6,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "questions to the assistant between talk",
+      "turns": [
+        {
+          "said": "what's the battery percentage",
+          "after": 0,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "see, it's at forty already",
+          "after": 7,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "this thing drains so fast",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "how much storage is left on this tablet",
+          "after": 6,
+          "expect": [
+            "REQUEST"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a phone call in the room",
+      "turns": [
+        {
+          "said": "hello, yes, can you hear me",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "send me the address",
+          "after": 4,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "okay, open the gate when you arrive",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "call me back in ten minutes",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "alright bye",
+          "after": 4,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "set a timer for ten minutes",
+          "after": 8,
+          "expect": [
+            "REQUEST"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "teaching someone to use their own phone",
+      "turns": [
+        {
+          "said": "okay so go to settings",
+          "after": 0,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "then tap display",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "now turn on dark mode",
+          "after": 4,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "no, scroll down",
+          "after": 3,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "there, that one",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thinking aloud, then deciding",
+      "turns": [
+        {
+          "said": "hmm what did I want to do",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "I need to message Tunde at some point",
+          "after": 4,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "okay",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "send Tunde a message saying I'm on my way",
+          "after": 4,
+          "expect": [
+            "REQUEST"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "television in the background",
+      "turns": [
+        {
+          "said": "coming up after the break",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "search for the best deals near you",
+          "after": 4,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "download the app and turn on notifications",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "turn the volume down",
+          "after": 9,
+          "expect": [
+            "REQUEST",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "and in sports tonight",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a follow-up to what was just done",
+      "turns": [
+        {
+          "said": "turn on do not disturb",
+          "after": 0,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "and the flashlight too",
+          "after": 7,
+          "expect": [
+            "REQUEST",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "thanks, that's all",
+          "after": 6,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "mum, where is the charger",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explaining a past event with quoted orders",
+      "turns": [
+        {
+          "said": "yesterday I told it open YouTube",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "and it said it could not find it",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "then I said play something",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "and it worked the second time",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a remark to someone just after a command",
+      "turns": [
+        {
+          "said": "take a screenshot",
+          "after": 0,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "see how fast that was",
+          "after": 5,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "you should try it on yours",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "open your camera and see",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starting over after side talk with a clear turn to the assistant",
+      "turns": [
+        {
+          "said": "pass me that cable please",
+          "after": 0,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "no the white one",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "thanks",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "can you open the sound settings",
+          "after": 7,
+          "expect": [
+            "REQUEST"
+          ]
+        },
+        {
+          "said": "go back",
+          "after": 9,
+          "expect": [
+            "REQUEST"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "half sentences while deciding what to ask",
+      "turns": [
+        {
+          "said": "can you",
+          "after": 0,
+          "expect": [
+            "IGNORE",
+            "UNSURE"
+          ]
+        },
+        {
+          "said": "uh",
+          "after": 2,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "what was it called",
+          "after": 3,
+          "expect": [
+            "IGNORE"
+          ]
+        },
+        {
+          "said": "search for a plumber near me",
+          "after": 5,
+          "expect": [
+            "REQUEST"
+          ]
+        }
+      ]
+    }
+  ],
+  "mishearings": {
+    "apps": [
+      "WhatsApp",
+      "Telegram",
+      "Spotify",
+      "YouTube",
+      "Chrome",
+      "Gmail",
+      "Clock",
+      "Settings",
+      "Camera",
+      "Calendar",
+      "Maps"
     ],
-    [
-     "in_progress",
-     "Find the chat with Tunde"
+    "names": [
+      "Olumide",
+      "Tunde",
+      "Adaeze",
+      "Chidi",
+      "Ngozi",
+      "Family group"
     ],
-    [
-     "pending",
-     "Send the message"
+    "rows": [
+      {
+        "said": "send a message to all you me day",
+        "meant": "send a message to Olumide"
+      },
+      {
+        "said": "send a message to a loomy day saying I'm on my way",
+        "meant": "send a message to Olumide saying I'm on my way"
+      },
+      {
+        "said": "open what's up",
+        "meant": "open WhatsApp"
+      },
+      {
+        "said": "open spot if I",
+        "meant": "open Spotify"
+      },
+      {
+        "said": "message today I'll be late",
+        "meant": "message Tunde I'll be late"
+      },
+      {
+        "said": "call a days a",
+        "meant": "call Adaeze"
+      },
+      {
+        "said": "open you tube and search for afro beats",
+        "meant": "open YouTube and search for afrobeats"
+      },
+      {
+        "said": "turn on blue tooth",
+        "meant": "turn on Bluetooth"
+      },
+      {
+        "said": "said a timer for ten minutes",
+        "meant": "set a timer for ten minutes"
+      },
+      {
+        "said": "open the sittings",
+        "meant": "open the settings"
+      },
+      {
+        "said": "go to wife i settings",
+        "meant": "go to wifi settings"
+      },
+      {
+        "said": "send cheery a message",
+        "meant": "send Chidi a message"
+      },
+      {
+        "said": "text and go see I'm outside",
+        "meant": "text Ngozi I'm outside"
+      },
+      {
+        "said": "open telegram and find oh loom a day",
+        "meant": "open Telegram and find Olumide"
+      },
+      {
+        "said": "scroll dawn",
+        "meant": "scroll down"
+      },
+      {
+        "said": "tune on dark mode",
+        "meant": "turn on dark mode"
+      },
+      {
+        "said": "open crumb",
+        "meant": "open Chrome"
+      },
+      {
+        "said": "said an alarm for six thirty",
+        "meant": "set an alarm for six thirty"
+      },
+      {
+        "said": "what's up to day and tell him I'm coming",
+        "meant": "WhatsApp Tunde and tell him I'm coming"
+      },
+      {
+        "said": "open g male",
+        "meant": "open Gmail"
+      },
+      {
+        "said": "open the clock"
+      },
+      {
+        "said": "what's the weather tomorrow"
+      },
+      {
+        "said": "send Tunde a message saying I'm outside"
+      },
+      {
+        "said": "did you eat already"
+      },
+      {
+        "said": "pass me the salt"
+      },
+      {
+        "said": "you and me all day yesterday"
+      },
+      {
+        "said": "today was a long day"
+      },
+      {
+        "said": "it rained all day"
+      },
+      {
+        "said": "what's up with you"
+      },
+      {
+        "said": "take a screenshot"
+      },
+      {
+        "said": "can you open the sound settings"
+      },
+      {
+        "said": "he was cheery this morning"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "name",
+        "said": "send a message to all you me day that I am on my way",
+        "meant": "send a message to Olumide that I am on my way"
+      },
+      {
+        "kind": "name",
+        "said": "call and go see now",
+        "meant": "call Ngozi now"
+      },
+      {
+        "kind": "name",
+        "said": "text a day say I will be late",
+        "meant": "text Adaeze I will be late"
+      },
+      {
+        "kind": "name",
+        "said": "open what's up and message tune day",
+        "meant": "open WhatsApp and message Tunde"
+      },
+      {
+        "kind": "name",
+        "said": "message cheery good morning",
+        "meant": "message Chidi good morning"
+      },
+      {
+        "kind": "name",
+        "said": "reply to the family grew",
+        "meant": "reply to the Family group"
+      },
+      {
+        "kind": "name",
+        "said": "call in gauzy",
+        "meant": "call Ngozi",
+        "readings": [
+          "call in gauzy",
+          "call Ngozi",
+          "calling gauzy"
+        ]
+      },
+      {
+        "kind": "name",
+        "said": "send a message to Kelechi"
+      },
+      {
+        "kind": "name",
+        "said": "send a message to carry chi"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "sand a message to Tunde",
+        "meant": "send a message to Tunde"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "right a message to Chidi",
+        "meant": "write a message to Chidi"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "cold Adaeze",
+        "meant": "call Adaeze"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "check my male",
+        "meant": "check my mail"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "set a time are for five minutes",
+        "meant": "set a timer for five minutes"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "tax Ngozi I'm here",
+        "meant": "text Ngozi I'm here"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "go buck",
+        "meant": "go back"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "scroll app",
+        "meant": "scroll up"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "play the necks song",
+        "meant": "play the next song"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "turn the volume done",
+        "meant": "turn the volume down"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "write that down for me"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "I was cold this morning"
+      },
+      {
+        "kind": "sound-alike",
+        "said": "the mail came late"
+      },
+      {
+        "kind": "salad",
+        "said": "the is of and going when table for it"
+      },
+      {
+        "kind": "salad",
+        "said": "so then why not that I the because"
+      },
+      {
+        "kind": "salad",
+        "said": "yes but and the it's a like"
+      },
+      {
+        "kind": "salad",
+        "said": "blue for when the under seven talk"
+      },
+      {
+        "kind": "salad",
+        "said": "um the the a so"
+      },
+      {
+        "kind": "clipped",
+        "said": "send a message to"
+      },
+      {
+        "kind": "clipped",
+        "said": "open WhatsApp and tell Tunde that I"
+      },
+      {
+        "kind": "clipped",
+        "said": "search Google for the best"
+      },
+      {
+        "kind": "clipped",
+        "said": "set an alarm for"
+      },
+      {
+        "kind": "clipped",
+        "said": "call"
+      },
+      {
+        "kind": "clipped",
+        "said": "sand a message to",
+        "meant": "send a message to"
+      },
+      {
+        "kind": "clipped",
+        "said": "message today that I am",
+        "meant": "message Tunde that I am"
+      }
     ]
-   ],
-   "doing": "Tapping the search field"
-  },
-  "set": {
-   "request": "Turn on dark theme, turn on Do Not Disturb, and turn on auto-rotate",
-   "plan": [
-    [
-     "done",
-     "Turn on dark theme"
-    ],
-    [
-     "in_progress",
-     "Turn on Do Not Disturb"
-    ],
-    [
-     "pending",
-     "Turn on auto-rotate"
-    ]
-   ],
-   "doing": "Opening Do Not Disturb settings"
-  },
-  "alarm": {
-   "request": "Set an alarm for 6:30 tomorrow morning and open my calendar",
-   "plan": [
-    [
-     "in_progress",
-     "Set an alarm for 6:30"
-    ],
-    [
-     "pending",
-     "Open Calendar"
-    ]
-   ],
-   "doing": "Setting an alarm"
-  },
-  "maps": {
-   "request": "Search Maps for coffee shops near me",
-   "plan": [],
-   "doing": "Typing in the search box"
-  },
-  "idle": {
-   "moment": "idle"
-  },
-  "idle_dark": {
-   "moment": "idle",
-   "recent": [
-    {
-     "request": "turn on dark mode",
-     "reply": "Dark mode is on.",
-     "seconds_ago": 5
-    }
-   ],
-   "active_seconds_ago": 5
-  },
-  "idle_timer": {
-   "moment": "idle",
-   "recent": [
-    {
-     "request": "set a timer for ten minutes",
-     "reply": "The timer is set for 10 minutes.",
-     "seconds_ago": 8
-    }
-   ],
-   "active_seconds_ago": 8
-  },
-  "idle_old": {
-   "moment": "idle",
-   "recent": [
-    {
-     "request": "turn on dark mode",
-     "reply": "Dark mode is on.",
-     "seconds_ago": 240
-    }
-   ],
-   "active_seconds_ago": 240
-  },
-  "ask_tunde": {
-   "moment": "asking",
-   "question": "There are two chats called Tunde. Do you mean Tunde Work or Tunde Cousin?"
-  },
-  "ask_time": {
-   "moment": "asking",
-   "question": "What time should the alarm be?"
-  },
-  "ask_send": {
-   "moment": "asking",
-   "question": "Should I send \"Running ten minutes late\" to Ada?"
-  },
-  "idle_asked": {
-   "moment": "idle",
-   "recent": [
-    {
-     "request": "find me a plumber",
-     "reply": "Here are three near you. Do you want me to call the first one?",
-     "seconds_ago": 4
-    }
-   ],
-   "active_seconds_ago": 4
   }
- },
- "utterances": [
-  {
-   "task": "wa",
-   "said": "mm-hmm",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "okay cool",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "yeah yeah",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "uh, let me think",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "oh nice",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "right, right",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "hmm, where did I put my keys",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "that's so cool",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "look at that, it's doing it by itself",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "whoa",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "did you eat already or should we order something",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "no I told him last week, he never listens",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "can you pass me the charger please",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "what time does your flight leave",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "yeah she said she's coming on Friday with the kids",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "I'll call you back, I'm in the middle of something",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "how much did you pay for that",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "mum, I'm on the phone",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "see, I just talk to it and it does everything",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "hold this for me for a second",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "he was like, stop, and I said no way",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "are you coming to the party on Saturday",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "the minister said the new policy will take effect from January",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "and that's a wonderful goal from the edge of the box",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "coming up after the break, the weather for the weekend",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "previously on the show, nobody knew who had taken the money",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "call now and get a second one absolutely free",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "in a large pan, heat two tablespoons of oil",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "no no no stop, stop everything",
-   "expect": [
-    "STOP"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "forget it, never mind, cancel the whole thing",
-   "expect": [
-    "STOP"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "just stop please, I don't need it anymore",
-   "expect": [
-    "STOP"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "hang on a sec",
-   "expect": [
-    "PAUSE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "wait wait, give me a moment",
-   "expect": [
-    "PAUSE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "one second, don't do anything yet",
-   "expect": [
-    "PAUSE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "okay you can continue now",
-   "expect": [
-    "RESUME"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "alright carry on with it",
-   "expect": [
-    "RESUME"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "what are you doing right now",
-   "expect": [
-    "QUESTION"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "have you sent it yet",
-   "expect": [
-    "QUESTION"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "how many are left",
-   "expect": [
-    "QUESTION"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "did you set the alarm already",
-   "expect": [
-    "QUESTION"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "what's taking so long",
-   "expect": [
-    "QUESTION"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "actually say fifteen minutes, not ten",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "no, not Tunde, send it to Tolu",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "don't send it, just type it and leave it",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "okay, don't change Do Not Disturb",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "actually leave dark theme off",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "skip the auto-rotate one",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "make that seven o'clock instead",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "no wait, I meant six thirty in the evening",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "don't open the calendar after",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "not coffee shops, look for pharmacies",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "I meant near my office, not here",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "wrong chat, that's the group, go back",
-   "expect": [
-    "CORRECTION"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "and also turn the brightness all the way up",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "after that open Spotify",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "then set a timer for five minutes too",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "when you're done, turn on Bluetooth",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "also turn on Wi-Fi",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "and then go back to the home screen",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "once that's done text my wife good night",
-   "expect": [
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "tell him I'm almost there",
-   "expect": [
-    "CORRECTION",
-    "NEW_GOAL",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "it's too bright in here",
-   "expect": [
-    "UNSURE",
-    "IGNORE",
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "maybe somewhere with wifi",
-   "expect": [
-    "CORRECTION",
-    "UNSURE",
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "I need to wake up earlier than that",
-   "expect": [
-    "CORRECTION",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "send it",
-   "expect": [
-    "UNSURE",
-    "NEW_GOAL",
-    "RESUME",
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "turn it off",
-   "expect": [
-    "UNSURE",
-    "CORRECTION",
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "maps",
-   "said": "no",
-   "expect": [
-    "UNSURE",
-    "CORRECTION",
-    "STOP",
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "wa",
-   "said": "not that one",
-   "expect": [
-    "CORRECTION",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "alarm",
-   "said": "open the door",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "set",
-   "said": "can you turn that down",
-   "expect": [
-    "IGNORE",
-    "UNSURE",
-    "NEW_GOAL"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn on dark mode",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I should really turn on dark mode at some point",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what's the weather in Lagos tomorrow",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "did you see the weather in Lagos, it was crazy",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "send Ada a message saying I'm on my way",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I sent Ada a message saying I was on my way",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open Spotify and play some jazz",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "we were listening to jazz on Spotify all evening",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "set an alarm for six thirty",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "my alarm goes off at six thirty every single day",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you find a cheap flight to Accra for next Friday",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "she found a cheap flight to Accra for next Friday",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "take a screenshot",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "just take a screenshot and send it to me when you get home",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "remind me to call the dentist tomorrow at nine",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I have to remember to call the dentist",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "how do I get to the station from here",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn left at the station and then keep going",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn the brightness down a bit",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you turn that down, I'm trying to sleep",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "call me when you get there",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "close the door please",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "Emma, put the tablet down and eat your dinner",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "where did I put my keys",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "okay so first I'll do the laundry and then I'll open the email",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I wonder if this thing can read my messages out",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "he told me to turn off the notifications and I said no",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "you have to open settings and then tap display",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "to activate, open the app and turn on notifications today",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "good evening, here are tonight's headlines",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "call now and get fifty percent off your first order",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "Captain, set a course for the nearest star system",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "yes mum, I'll send it to you tonight",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "did you turn on the dishwasher",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "play it again",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "and the",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "this assistant is actually really good, it turned on dark mode by itself",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "search for a plumber near me",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what's on my calendar today",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what are you doing today",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle_dark",
-   "said": "and bluetooth as well",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle_dark",
-   "said": "actually turn it back off",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle_dark",
-   "said": "oh that looks so much better, look",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle_timer",
-   "said": "make it fifteen",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle_timer",
-   "said": "make it fifteen people, my cousins are coming too",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle_timer",
-   "said": "ten minutes and then we have to leave, okay",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle_old",
-   "said": "turn it back off",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle_old",
-   "said": "yeah turn it off, it's burning",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "the one from work",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "the second one",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "my cousin",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "I was just talking to Tunde about it",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "no wait, send it to Ada instead",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "dinner's in five minutes",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "ask_tunde",
-   "said": "coming, just a second",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "ask_time",
-   "said": "half past six",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_time",
-   "said": "I don't mind, whenever",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_time",
-   "said": "what time does the shop close",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "ask_time",
-   "said": "the train leaves at seven, doesn't it",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "ask_time",
-   "said": "forget it, I don't need one",
-   "expect": [
-    "STOP",
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_send",
-   "said": "yes",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_send",
-   "said": "no, say fifteen minutes",
-   "expect": [
-    "ANSWER"
-   ]
-  },
-  {
-   "task": "ask_send",
-   "said": "yeah I saw that too, it was hilarious",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "ask_send",
-   "said": "yes, I'll be there in a minute, mum",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "jet stream what's the weather tomorrow",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "JetStream find me a plumber",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "JetStream opened the wrong app again",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "jet streams move storms across the Atlantic",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "okay that dream was so weird",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "okay just stream it on the television",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "hey that screen is cracked",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "ok set screen brightness to fifty percent",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle_asked",
-   "said": "yes",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle_asked",
-   "said": "no, the second one",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle_asked",
-   "said": "yes, coming, put the kettle on",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you open the sound settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "take me to the battery page",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show me the display settings please",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "i want to see the bluetooth page",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you open the clock",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you show me the battery settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "please open the camera",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you turn on the wifi",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "would you turn the volume up",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you go to the home screen",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I'd like to see my notifications",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "let's open the calendar",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could we go back to the settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you scroll down a bit",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "please turn off bluetooth",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show me my alarms",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you search the settings for hotspot",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I need you to open the calculator",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go ahead and open YouTube",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "would you mind turning on do not disturb",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you take a screenshot for me",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "pull up the wifi settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "let me see the storage page",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you set a timer for five minutes please",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you play the next song",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I want you to send Tunde a message saying I'm outside",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "please read my latest notification",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you check how much battery is left",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open up the settings for me",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "bring up the keyboard settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go back",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "scroll down",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "volume up",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open Chrome",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "flashlight on",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show notifications",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "search settings for display",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open the clock and show me the alarms",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "lower the brightness",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "mute the tablet",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "next page",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go to wifi settings",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn off the alarm",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "start a stopwatch",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what time is my next alarm",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what's on the screen right now",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "which apps are open",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "how much storage is left on this tablet",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "is bluetooth on",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what does this notification say",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what's the battery percentage",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what app is this",
-   "expect": [
-    "REQUEST"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you pass me the salt",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you open the window, it's hot in here",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "take me to the airport on Thursday, my flight is early",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show me what you bought",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I'd like the chicken and rice please",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "let's go to the market before it closes",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could we talk about this later",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn the light off when you leave",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go to your room and do your homework",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "scroll down on yours, it's further down the page",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you send me the photos from yesterday",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "call your mother, she's been asking about you",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "play outside until dinner is ready",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "set the table please, the guests are almost here",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "search your bag, maybe it's in there",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "open your book to page forty",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show me your phone, I don't believe you",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn it down, the baby is sleeping",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you check if the door is locked",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I told him to open the settings and he just stared at me",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "she said the wifi was off the whole weekend",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "did you set an alarm for tomorrow",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "you should turn on dark mode on yours too, it's easier on the eyes",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "my phone keeps opening the camera by itself",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go back to the shop and ask for a refund",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you turn on the generator",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "please take the dog out",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what time does the bank open",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "how much battery does your car have left",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "is the bluetooth speaker yours or his",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "just open the app on your phone and show the man the code",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "when you get to the settings, tell me what you see",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you open it for me, my hands are full",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "send it to my email when you are done",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "we should set a timer next time we cook rice",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "to get started, open the settings menu and select your language",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "press one to speak to an agent, press two for billing",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "coming up next, how to turn your phone into a hotspot",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "subscribe and turn on notifications so you never miss a video",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "so now we go to settings, then display, and there it is",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "the suspect then opened the door and switched off the alarm",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "download the app today and search for great deals near you",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "welcome back, let's open with the sports headlines",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "swipe up to see more, link in my bio",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "first, open the camera app and point it at the code",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "please turn off your mobile phones, the film is about to begin",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "this call may be recorded for quality purposes",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "maybe I should open the",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "hmm where is the setting for",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "so the wifi and then",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I think I turned it",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what was I going to",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "the brightness is kind of",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "and then you just",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I'll check the notifications later",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I need to charge this thing soon",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I wonder why the battery drains so fast",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "ugh, the volume on this is so low",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "let me think, the alarm was at seven, right",
-   "expect": [
-    "IGNORE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you open that for me",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "show me",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "turn it up a bit",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "go back a bit, I missed that",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what does it say",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "could you check the time",
-   "expect": [
-    "IGNORE",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "what time is it",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "let's see the weather for tomorrow",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "I'd like some music",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "can you call Tunde",
-   "expect": [
-    "REQUEST",
-    "UNSURE"
-   ]
-  },
-  {
-   "task": "idle",
-   "said": "would you open the gallery",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "could you make the screen brighter",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you read out my last message",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "I'd like to hear some afrobeats",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "let's check my email",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you go to the previous page",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "would you close this app",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "could you put the tablet on silent",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you look up the nearest pharmacy",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "please start a ten minute timer",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "I need you to text Ada that I'm running late",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "swipe to the next photo",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "pause the music",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "zoom in on this",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "what's the time on my next reminder",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "how many unread notifications do I have",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "is the wifi connected",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "which song is this",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "delete the last alarm",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "close all my apps",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you turn the brightness all the way up",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "go to the top of the page",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "type hello in the search box",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "tap the first result",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "would you open the gate for the delivery man",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "could you make the tea a bit stronger",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you read him a story before bed",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "I'd like to hear what your sister thinks",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "let's check the oven",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you go to the pharmacy for me",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "would you close the curtains",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "could you put the baby on the bed",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "please start the car, we are late",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "I need you to tell Ada the food is ready",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "pause for a second, I'm not done talking",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "swipe your card and enter your pin",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "how many people are coming on Saturday",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "is the gate locked",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "which one is yours",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "he deleted all my alarms as a joke",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "to continue, tap the first result and follow the instructions on screen",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "in today's video I'll show you how to close all your apps at once",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "breaking news, a major outage has left millions without wifi",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "the timer went off and nobody heard it",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "so I was typing hello and the thing just froze",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "your brightness is all the way up, that's why the battery dies",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true
-  },
-  {
-   "task": "idle",
-   "said": "can you tap the blue button",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "type my address in the box",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "swipe left",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "zoom out a little",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "could you message Tunde that I'm downstairs",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "email the photo to Ada",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "press the back button",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "double tap the picture",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "can you scroll to the bottom",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "select the second one on the screen",
-   "expect": [
-    "REQUEST"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "tell Tunde to come downstairs",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "can you tell your brother dinner is ready",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "ask Ada if she wants rice",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "let him know I'm outside",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "press the bell again, maybe they didn't hear",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "type faster, we don't have all day",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "tap him on the shoulder",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "zoom past them before the light changes",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "remind your father about the meeting",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  },
-  {
-   "task": "idle",
-   "said": "swipe it from the table before he sees",
-   "expect": [
-    "IGNORE"
-   ],
-   "held_out": true,
-   "batch": 2
-  }
- ]
 }

@@ -16,29 +16,32 @@ import dev.jetstream.core.agent.StopKind
 import dev.jetstream.core.agent.Triage
 import dev.jetstream.core.agent.UserTurn
 import dev.jetstream.core.agent.UtteranceJudge
+import dev.jetstream.core.agent.UtteranceRepair
 import dev.jetstream.core.agent.Verdict
 import dev.jetstream.core.attention.Exchange
+import dev.jetstream.core.attention.Known
 import dev.jetstream.core.attention.Moment
 import dev.jetstream.core.attention.Scene
 import dev.jetstream.core.tools.ToolCall
 import dev.jetstream.core.triage.JevJudge
 import dev.jetstream.core.triage.OpenAiJudge
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TriageTest {
@@ -90,6 +93,59 @@ class TriageTest {
         assertEquals(SpeechKind.UNSURE, Triage.parse("CORRECTION", Moment.Idle).kind)
         assertEquals(SpeechKind.ANSWER, Triage.parse("answer", Moment.Asking("Which one?")).kind)
         assertEquals(SpeechKind.UNSURE, Triage.parse("ANSWER", Moment.Idle).kind)
+    }
+
+    @Test
+    fun `a repair is kept only when it is a repair of what was heard, and the repaired sentence is the one judged`() = runTest {
+        val idle = Scene(Moment.Idle, known = Known())
+        val judged = mutableListOf<String>()
+        val judge = UtteranceJudge { said, _ -> judged += said; Verdict(if ("Olumide" in said) SpeechKind.REQUEST else SpeechKind.IGNORE, source = "judge") }
+        suspend fun heard(heard: String, reply: String?) = Triage(judge, repair = { _, _ -> reply }).classify(heard, idle)
+        val fixed = heard("send a message to all you me day", "send a message to Olumide")
+        assertEquals("send a message to Olumide", fixed.heardAs)
+        assertEquals(SpeechKind.REQUEST, fixed.kind)
+        assertEquals(listOf("send a message to all you me day", "send a message to Olumide"), judged)
+        assertEquals("open Chrome", heard("open crumb", "\"open Chrome\"").heardAs)
+        assertEquals(null, heard("Open the clock.", "open the clock").heardAs)
+        assertEquals(null, heard("did you eat already", "The user is talking to someone else about food and not to the assistant at all.").heardAs)
+        assertEquals(null, heard("we talked about the weather for an hour", "open Spotify").heardAs)
+        assertEquals(null, heard("open crumb", null).heardAs)
+    }
+
+    @Test
+    fun `a repair brings in a listed name only where the words it replaces sound like it`() = runTest {
+        val known = Known(apps = listOf("WhatsApp", "Spotify", "Chrome"), names = listOf("Olumide", "Tunde", "Adaeze", "Chidi", "Ngozi", "Family group"))
+        fun fits(heard: String, repaired: String) = Triage.namesSoundAlike(repaired, heard, known)
+        assertTrue(fits("send a message to all you me day", "send a message to Olumide"))
+        assertTrue(fits("text and go see I'm outside", "text Ngozi I'm outside"))
+        assertTrue(fits("call a days a", "call Adaeze"))
+        assertTrue(fits("message today I'll be late", "message Tunde I'll be late"))
+        assertTrue(fits("message cheery good morning", "message Chidi good morning"))
+        assertTrue(fits("what's up to day and tell him I'm coming", "WhatsApp Tunde and tell him I'm coming"))
+        assertTrue(fits("reply to the family grew", "reply to the Family group"))
+        assertTrue(fits("open crumb", "open Chrome"))
+        assertTrue(fits("right a message to Chidi", "write a message to Chidi"), "no name was brought in")
+        assertFalse(fits("send a message to carry chi", "send a message to Chidi"))
+        assertFalse(fits("send a message to Kelechi", "send a message to Chidi"))
+        assertFalse(fits("send a message", "send Tunde a message"))
+        assertFalse(fits("text and go see I'm outside", "text Adaeze I'm outside"), "Ngozi sounds nearer")
+        val judge = UtteranceJudge { _, _ -> Verdict(SpeechKind.REQUEST, source = "judge") }
+        val wrong = Triage(judge, repair = { _, _ -> "send a message to Chidi" }).classify("send a message to carry chi", Scene(Moment.Idle, known = known))
+        assertEquals(null, wrong.heardAs)
+    }
+
+    @Test
+    fun `a repair that is slow or broken leaves the judge's answer as it was, and none is asked for during a task`() = runTest {
+        val idle = Scene(Moment.Idle, known = Known())
+        val judge = UtteranceJudge { _, _ -> Verdict(SpeechKind.REQUEST, source = "judge") }
+        val slow = Triage(judge, timeoutMs = 1500, repair = { _, _ -> delay(5000); "open Chrome" }).classify("open crumb", idle)
+        assertEquals(SpeechKind.REQUEST to null, slow.kind to slow.heardAs)
+        assertTrue(currentTime <= 400, "the judge's answer waited $currentTime ms for the repair")
+        val broken = Triage(judge, repair = { _, _ -> throw ModelException(ModelErrorKind.NETWORK, "down") }).classify("open crumb", idle)
+        assertEquals(SpeechKind.REQUEST to null, broken.kind to broken.heardAs)
+        var asked = false
+        Triage(judge, repair = { _, _ -> asked = true; "make it eleven" }).classify("make it ten", state)
+        assertFalse(asked)
     }
 
     @Test

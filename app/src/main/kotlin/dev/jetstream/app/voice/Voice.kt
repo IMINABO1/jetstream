@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 /** One finished phrase: the recognizer's best [text], every reading it offered, best first, and how sure it was of the best, 0 to 1. */
-data class Recognized(val text: String, val alternatives: List<String>, val confidence: Float?)
+/** [draft] when the recognizer never gave its finished result and its last draft was taken. */
+data class Recognized(val text: String, val alternatives: List<String>, val confidence: Float?, val draft: Boolean = false)
 
 data class Languages(val installed: List<String>, val downloadable: List<String>)
 
@@ -196,7 +197,7 @@ class VoiceInput(
                                 // The finished result corrects the draft, so it is asked for and briefly waited on before the draft is taken.
                                 recognizer.stopListening()
                                 early = Runnable {
-                                    lastHeard = Recognized(latest, listOf(latest), null)
+                                    lastHeard = Recognized(latest, listOf(latest), null, draft = true)
                                     finish(latest, how = "a pause of $settle ms, and no finished result in $FINAL_WAIT_MS ms")
                                 }.also { main.postDelayed(it, FINAL_WAIT_MS) }
                             }

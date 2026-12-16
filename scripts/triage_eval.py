@@ -111,6 +111,9 @@ def describe(task, said):
         lines += [f'- {r["seconds_ago"]} s ago, asked "{r["request"]}", ended with "{r["reply"]}"' for r in task["recent"]]
     if "active_seconds_ago" in task:
         lines.append(f'JetStream last said something {task["active_seconds_ago"]} s ago.')
+    if task.get("heard"):
+        lines.append("Heard just before, oldest first:")
+        lines += [f'- {h["seconds_ago"]} s ago, {h["taken"]}: "{h["said"]}"' for h in task["heard"]]
     lines.append(f'Heard: "{said}"')
     return "\n".join(lines)
 
@@ -143,7 +146,7 @@ def anthropic(model, system, text):
 def openai(model, system, text):
     reply, ms = post("https://api.openai.com/v1/responses", {"Authorization": "Bearer " + key("OPENAI_API_KEY", "OPENAI_KEY")},
                      {"model": model, "instructions": system, "input": text, "reasoning": {"effort": "none"},
-                      "max_output_tokens": 60, "store": False})
+                      "max_output_tokens": 120, "store": False})
     out = "".join(c.get("text", "") for item in reply["output"] if item["type"] == "message" for c in item["content"])
     return out, ms, reply["usage"]["input_tokens"], reply["usage"]["output_tokens"]
 
@@ -218,6 +221,120 @@ def score(moment, rows, tasks, model, call, show, timeout=None, started=frozense
     return not misses
 
 
+TAKEN = {"REQUEST": "taken as a request", "IGNORE": "ignored, not for JetStream", "UNSURE": "unclear, the user was asked"}
+
+
+def plain(text):
+    return re.sub(r"[^a-z0-9 ]", "", text.lower().replace("wi-fi", "wifi")).strip()
+
+
+def converse(data, model, call, show, history):
+    """Each conversation sentence by sentence, as the app hears it: the judge is told what it made of the sentences before."""
+    system, local = prompt("idle"), local_rules()
+    offered = labels(system)
+    right = lost = wrongly = total = 0
+    for talk in data.get("conversations", []):
+        heard, clock = [], 0
+        for turn in talk["turns"]:
+            clock += turn["after"]
+            task = {"moment": "idle"}
+            if history:
+                task["heard"] = [{"said": h["said"], "taken": h["taken"], "seconds_ago": clock - h["at"]} for h in heard[-6:] if clock - h["at"] < 90]
+            got = local(task, turn["said"])
+            if not got:
+                reply, _, _, _ = call(model, system, describe(task, turn["said"]))
+                word = re.sub(r"[^A-Z_]", "", (reply.strip().splitlines() or [""])[0].upper())
+                got = word if word in offered else "UNSURE"
+            heard.append({"said": turn["said"], "taken": TAKEN[got], "at": clock})
+            ok = got in turn["expect"]
+            total, right = total + 1, right + ok
+            lost += got == "IGNORE" and "REQUEST" in turn["expect"]
+            wrongly += got == "REQUEST" and "REQUEST" not in turn["expect"]
+            if show and not ok:
+                print(f'  {got:<8} expected {"/".join(turn["expect"]):<16} in "{talk["name"]}": "{turn["said"]}"')
+    print(f"{model}, conversations, {'told' if history else 'not told'} what was heard before: {right}/{total} sentences right, "
+          f"{wrongly} acted on wrongly, {lost} ignored wrongly")
+
+
+def is_repair_of(repaired, heard):
+    """The same check as Triage.isRepairOf in the app."""
+    words = lambda text: re.sub(r"[^a-z' ]", " ", text.lower().replace("\u2019", "'")).split()
+    was, now = words(heard), words(repaired)
+    if was == now or len(now) > len(was) + 2 or len(now) * 2 < len(was):
+        return False
+    kept = sum(w in now for w in was) + sum(w in was for w in now)
+    return kept * 2 >= len(was) + len(now) or len(was) <= 4
+
+
+def consonants(text):
+    """The same folding as Triage.consonants in the app."""
+    for a, b in (("x", "ks"), ("ph", "f"), ("ch", "x"), ("sh", "x"), ("th", "t")):
+        text = text.replace(a, b)
+    sounds = [s for s in ({"b": "P", "p": "P", "d": "D", "t": "T", "g": "K", "k": "K", "c": "K", "q": "K", "s": "S", "z": "S", "x": "X", "j": "X",
+                           "f": "F", "v": "F", "m": "M", "n": "N", "l": "L", "r": "R", "w": "W"}.get(c) for c in text) if s]
+    return "".join(s for i, s in enumerate(sounds) if i == 0 or sounds[i - 1] != s)
+
+
+def names_sound_alike(repaired, heard, names, apps):
+    """The same check as Triage.namesSoundAlike in the app."""
+    words = lambda text: re.sub(r"[^a-z' ]", " ", text.lower().replace("\u2019", "'")).split()
+    was, now = words(heard), words(repaired)
+    added = [w for w in now if w not in was]
+    brought = lambda listed: [name for name in listed if any(t in added for t in words(name))]
+    if not brought(names) and not brought(apps):
+        return True
+    others = [n for listed in (names, apps) if brought(listed) for n in listed if n not in brought(listed)]
+
+    def alike(a, b):
+        row = list(range(len(b) + 1))
+        for i in range(1, len(a) + 1):
+            nxt = [i] + [0] * len(b)
+            for j in range(1, len(b) + 1):
+                nxt[j] = min(row[j] + 1, nxt[j - 1] + 1, row[j - 1] + (a[i - 1] != b[j - 1]))
+            row = nxt
+        return 1 - row[len(b)] / max(len(a), len(b)) if a or b else 0.0
+
+    heard_as = consonants("".join(w for w in was if w not in now))
+    score = alike(heard_as, consonants("".join(added)))
+    return score >= 0.5 and not any(alike(heard_as, consonants(name.lower())) > score for name in others)
+
+
+def repair(data, model, call, show):
+    """Whether the repair turns a misheard sentence into what was said, and leaves the rest alone. Scored by kind of error."""
+    system = re.search(r'const val REPAIR_PROMPT = """(.*?)"""', kotlin("agent/Triage.kt"), re.S).group(1)
+    set_ = data["mishearings"]
+    times, tokens_in, tokens_out = [], 0, 0
+    for name, rows in (("synthetic", set_["rows"]), ("from a real session", set_["patterns"])):
+        tally = {}
+        for row in rows:
+            lines = ["Installed apps: " + ", ".join(set_["apps"]), "Names on screen or used before: " + ", ".join(set_["names"])]
+            others = [r for r in row.get("readings", []) if r.strip() != row["said"].strip()]
+            if others:
+                lines.append("Other readings from the recognizer: " + "; ".join(f'"{r}"' for r in others))
+            lines.append(f'Heard: "{row["said"]}"')
+            reply, ms, t_in, t_out = call(model, system, "\n".join(lines))
+            times.append(ms); tokens_in += t_in; tokens_out += t_out
+            got = (reply.strip().splitlines() or [""])[0].strip('" ')
+            if not is_repair_of(got, row["said"]) or not names_sound_alike(got, row["said"], set_["names"], set_["apps"]):
+                got = row["said"]
+            ok = plain(got) == plain(row.get("meant", row["said"]))
+            # The costly miss: a sentence turned into something that was not said.
+            changed_wrongly = not ok and plain(got) != plain(row["said"])
+            t = tally.setdefault(row.get("kind", "all"), {"fixed": 0, "to_fix": 0, "kept": 0, "to_keep": 0, "wrong": 0})
+            t["to_fix" if "meant" in row else "to_keep"] += 1
+            t["fixed" if "meant" in row else "kept"] += ok
+            t["wrong"] += changed_wrongly
+            if show and not ok:
+                print(f'  [{row.get("kind", name)}] "{row["said"]}" {"changed to" if changed_wrongly else "left as"} "{got}"; meant "{row.get("meant", row["said"])}"')
+        for kind, t in tally.items():
+            print(f'{model}, repair, {name}{"" if kind == "all" else ", " + kind}: {t["fixed"]}/{t["to_fix"]} repaired, '
+                  f'{t["kept"]}/{t["to_keep"]} left alone rightly, {t["wrong"]} changed to something not said')
+    price_in, price_out = PRICES.get(model, (0, 0))
+    times.sort()
+    print(f"{len(times)} calls: median {statistics.median(times):.0f} ms, 90th percentile {times[int(len(times) * 0.9) - 1]:.0f} ms; "
+          f"spent ${(tokens_in * price_in + tokens_out * price_out) / 1_000_000:.4f}")
+
+
 def check(data):
     """Mistakes in the set itself: a label that its moment's prompt does not offer, or a sentence listed twice."""
     problems, seen = [], set()
@@ -239,6 +356,8 @@ def main():
     which.add_argument("--check", action="store_true", help="check the set and the rules that need no model; sends nothing")
     parser.add_argument("--moment", choices=list(PROMPTS), help="only speech heard in this moment")
     parser.add_argument("--show", action="store_true", help="list every miss")
+    parser.add_argument("--conversations", choices=["told", "untold"], help="score the conversations, with or without telling the judge what it heard before")
+    parser.add_argument("--repair", action="store_true", help="score the corrected sentence on the misheard ones")
     parser.add_argument("--held-out", action="store_true", help="only the sentences that no prompt or rule was written against")
     parser.add_argument("--batch", type=int, default=1, help="only sentences added in this round of tuning or later")
     parser.add_argument("--timeout", type=int, help="count an answer slower than this many ms as UNSURE, as the app does")
@@ -251,6 +370,14 @@ def main():
         sys.exit("\n".join(problems))
     started = frozenset(open(args.started, encoding="utf-8").read().splitlines()) if args.started else frozenset()
     call = None if args.check else jev if "jev" in args.model else openai if args.model.startswith("gpt") else anthropic
+    if args.model and (args.conversations or args.repair):
+        if not call or call is jev:
+            sys.exit("conversations and repair need a model that writes text")
+        if args.conversations:
+            converse(data, args.model, call, args.show, args.conversations == "told")
+        if args.repair:
+            repair(data, args.model, call, args.show)
+        return
     fine = True
     for moment in [args.moment] if args.moment else PROMPTS:
         rows = [row for row in data["utterances"] if data["tasks"][row["task"]].get("moment", "working") == moment

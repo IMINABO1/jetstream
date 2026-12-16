@@ -49,6 +49,11 @@ class OpenAiModelSession(
         history = mark as List<Any>
     }
 
+    @Suppress("UNCHECKED_CAST")
+    override fun condense(mark: Any, asked: String, done: String) {
+        history = (mark as List<Any>) + mapOf("role" to "user", "content" to asked) + mapOf("role" to "assistant", "content" to done)
+    }
+
     override suspend fun send(turn: UserTurn, onText: (String) -> Unit): ModelTurn {
         val input = history + items(turn)
         val request = Request.Builder().url(url)
@@ -88,7 +93,8 @@ class OpenAiModelSession(
         if (stop == StopKind.REFUSAL || stop == StopKind.MAX_TOKENS) {
             return ModelTurn(text, emptyList(), stop, usage = usage(response), timing = timing)
         }
-        history = input + output.map { JSON.convertValue(it, Map::class.java) }
+        // Kept without the screen it showed: the next turn brings a newer one, and every later request would carry this one again.
+        history = history + items(turn.settled()) + output.map { JSON.convertValue(it, Map::class.java) }
         return ModelTurn(text, calls, stop, usage = usage(response), timing = timing)
     }
 

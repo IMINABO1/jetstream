@@ -43,6 +43,21 @@ class RiskGateTest {
     }
 
     @Test
+    fun `a send button stops for a yes only while it is unsure what was heard`() {
+        var unsure = false
+        val gate = RiskGate(RiskGate.DEFAULT_TERMS, RiskGate.SENDING_TERMS) { unsure }
+        val send = button("Send", 0f, 0f, 10f, 10f)
+        assertNull(gate.target(send))
+        assertNull(gate.submitTarget(listOf(send)))
+        unsure = true
+        assertEquals(RiskyTarget("Send", "send", unsure = true), gate.target(send))
+        assertEquals(RiskyTarget("Send", "send", unsure = true), gate.submitTarget(listOf(send)))
+        // Deleting stops for a yes either way, and is not put down to hearing.
+        assertEquals(RiskyTarget("Delete", "delete"), gate.target(button("Delete", 0f, 0f, 10f, 10f)))
+        assertNull(RiskGate(RiskGate.DEFAULT_TERMS).target(send))
+    }
+
+    @Test
     fun `long prose that mentions a term is not a button`() {
         assertNull(gate.match("When you send a message, it is delivered to everyone in the conversation."))
     }

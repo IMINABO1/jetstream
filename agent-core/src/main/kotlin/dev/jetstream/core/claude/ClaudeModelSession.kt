@@ -71,6 +71,13 @@ class ClaudeModelSession(
         history = mark as List<BetaMessageParam>
     }
 
+    // Turns are kept whole while a task runs: this API ties the model's thinking to the turns before it, so those are not edited.
+    @Suppress("UNCHECKED_CAST")
+    override fun condense(mark: Any, asked: String, done: String) {
+        history = MessageCreateParams.builder().model(config.model).maxTokens(1)
+            .messages(mark as List<BetaMessageParam>).addUserMessage(asked).addAssistantMessage(done).build().messages()
+    }
+
     @Volatile
     private var firstByteAt = 0L
 

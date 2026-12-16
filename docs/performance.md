@@ -476,3 +476,29 @@ Deepgram is the one to try first, as an optional provider behind its own key.
 - The four tasks lean on system settings, which is where the direct tools help most. A task inside a
   third-party app still costs a round trip per screen.
 - The label tools and instant commands match English wording and stock Android labels.
+
+## A conversation that stops growing
+
+Every request used to carry every earlier screen of the conversation: about 1,900 tokens a step, across tasks too. On a
+tablet a 13-request task that began with 25k tokens of earlier tasks ended at 51k, and the wait for the first byte of a
+reply rose from 0.9 s to 3.1 s on the way.
+
+Now a turn that has been answered is kept without the screenshot and element list it showed (OpenAI sessions; the
+Claude API ties the model's thinking to the turns before it, so those are left whole while a task runs), and a finished
+task is replaced by what was asked and a one-line account of the steps taken, for both.
+
+Emulator (Pixel Tablet, Android 17), GPT-6.1 Terra with Priority replies, one run each of the same task told to take
+one action per turn, then a follow-up request:
+
+| | before | after |
+|---|---|---|
+| Input tokens, first step to last | 5.8k to 39.7k | 5.9k to 6.7k |
+| First byte, median of the first 8 steps | 0.69 s | 0.59 s |
+| First byte, median of the steps after the 8th | 1.40 s | 0.53 s |
+| Model time for the task | 38.2 s over 19 requests | 20.6 s over 17 requests |
+| Follow-up task, input at its first step | 41.6k | 5.9k |
+| Estimated cost of the task | $0.07 | $0.06 |
+
+Only the fixed part of the prompt (3.9k tokens) was read from OpenAI's cache after the change; the rest, about 2k to
+2.8k a step, was not, where before nearly everything but the newest screen was. Cost came out about the same. "Undo
+that" and "do the first thing again" after a finished task did the same on both builds.
