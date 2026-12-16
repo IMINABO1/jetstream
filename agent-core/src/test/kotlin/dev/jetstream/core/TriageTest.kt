@@ -113,6 +113,28 @@ class TriageTest {
     }
 
     @Test
+    fun `a repair brings in a listed name only where the words it replaces sound like it`() = runTest {
+        val known = Known(apps = listOf("WhatsApp", "Spotify", "Chrome"), names = listOf("Olumide", "Tunde", "Adaeze", "Chidi", "Ngozi", "Family group"))
+        fun fits(heard: String, repaired: String) = Triage.namesSoundAlike(repaired, heard, known)
+        assertTrue(fits("send a message to all you me day", "send a message to Olumide"))
+        assertTrue(fits("text and go see I'm outside", "text Ngozi I'm outside"))
+        assertTrue(fits("call a days a", "call Adaeze"))
+        assertTrue(fits("message today I'll be late", "message Tunde I'll be late"))
+        assertTrue(fits("message cheery good morning", "message Chidi good morning"))
+        assertTrue(fits("what's up to day and tell him I'm coming", "WhatsApp Tunde and tell him I'm coming"))
+        assertTrue(fits("reply to the family grew", "reply to the Family group"))
+        assertTrue(fits("open crumb", "open Chrome"))
+        assertTrue(fits("right a message to Chidi", "write a message to Chidi"), "no name was brought in")
+        assertFalse(fits("send a message to carry chi", "send a message to Chidi"))
+        assertFalse(fits("send a message to Kelechi", "send a message to Chidi"))
+        assertFalse(fits("send a message", "send Tunde a message"))
+        assertFalse(fits("text and go see I'm outside", "text Adaeze I'm outside"), "Ngozi sounds nearer")
+        val judge = UtteranceJudge { _, _ -> Verdict(SpeechKind.REQUEST, source = "judge") }
+        val wrong = Triage(judge, repair = { _, _ -> "send a message to Chidi" }).classify("send a message to carry chi", Scene(Moment.Idle, known = known))
+        assertEquals(null, wrong.heardAs)
+    }
+
+    @Test
     fun `a repair that is slow or broken leaves the judge's answer as it was, and none is asked for during a task`() = runTest {
         val idle = Scene(Moment.Idle, known = Known())
         val judge = UtteranceJudge { _, _ -> Verdict(SpeechKind.REQUEST, source = "judge") }

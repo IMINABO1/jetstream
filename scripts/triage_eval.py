@@ -266,6 +266,39 @@ def is_repair_of(repaired, heard):
     return kept * 2 >= len(was) + len(now) or len(was) <= 4
 
 
+def consonants(text):
+    """The same folding as Triage.consonants in the app."""
+    for a, b in (("x", "ks"), ("ph", "f"), ("ch", "x"), ("sh", "x"), ("th", "t")):
+        text = text.replace(a, b)
+    sounds = [s for s in ({"b": "P", "p": "P", "d": "D", "t": "T", "g": "K", "k": "K", "c": "K", "q": "K", "s": "S", "z": "S", "x": "X", "j": "X",
+                           "f": "F", "v": "F", "m": "M", "n": "N", "l": "L", "r": "R", "w": "W"}.get(c) for c in text) if s]
+    return "".join(s for i, s in enumerate(sounds) if i == 0 or sounds[i - 1] != s)
+
+
+def names_sound_alike(repaired, heard, names, apps):
+    """The same check as Triage.namesSoundAlike in the app."""
+    words = lambda text: re.sub(r"[^a-z' ]", " ", text.lower().replace("\u2019", "'")).split()
+    was, now = words(heard), words(repaired)
+    added = [w for w in now if w not in was]
+    brought = lambda listed: [name for name in listed if any(t in added for t in words(name))]
+    if not brought(names) and not brought(apps):
+        return True
+    others = [n for listed in (names, apps) if brought(listed) for n in listed if n not in brought(listed)]
+
+    def alike(a, b):
+        row = list(range(len(b) + 1))
+        for i in range(1, len(a) + 1):
+            nxt = [i] + [0] * len(b)
+            for j in range(1, len(b) + 1):
+                nxt[j] = min(row[j] + 1, nxt[j - 1] + 1, row[j - 1] + (a[i - 1] != b[j - 1]))
+            row = nxt
+        return 1 - row[len(b)] / max(len(a), len(b)) if a or b else 0.0
+
+    heard_as = consonants("".join(w for w in was if w not in now))
+    score = alike(heard_as, consonants("".join(added)))
+    return score >= 0.5 and not any(alike(heard_as, consonants(name.lower())) > score for name in others)
+
+
 def repair(data, model, call, show):
     """Whether the repair turns a misheard sentence into what was said, and leaves the rest alone. Scored by kind of error."""
     system = re.search(r'const val REPAIR_PROMPT = """(.*?)"""', kotlin("agent/Triage.kt"), re.S).group(1)
@@ -282,7 +315,7 @@ def repair(data, model, call, show):
             reply, ms, t_in, t_out = call(model, system, "\n".join(lines))
             times.append(ms); tokens_in += t_in; tokens_out += t_out
             got = (reply.strip().splitlines() or [""])[0].strip('" ')
-            if not is_repair_of(got, row["said"]):
+            if not is_repair_of(got, row["said"]) or not names_sound_alike(got, row["said"], set_["names"], set_["apps"]):
                 got = row["said"]
             ok = plain(got) == plain(row.get("meant", row["said"]))
             # The costly miss: a sentence turned into something that was not said.

@@ -83,7 +83,8 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
 
     /** Null when the repair is missing, slow, broken, the same words, or strays too far from what was heard. */
     private suspend fun repaired(utterance: String, known: Known): String? = try {
-        within(timeoutMs) { repair!!.repair(utterance, known) }?.trim('"', ' ')?.lines()?.firstOrNull()?.takeIf { isRepairOf(it, utterance) }
+        within(timeoutMs) { repair!!.repair(utterance, known) }?.trim('"', ' ')?.lines()?.firstOrNull()
+            ?.takeIf { isRepairOf(it, utterance) && namesSoundAlike(it, utterance, known) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -141,6 +142,56 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
             return kept * 2 >= (was.size + now.size) || was.size <= SHORT_WORDS
         }
 
+        /**
+         * A repair may bring in a listed name or app only where the words it replaces sound like it: "carry chi"
+         * is not Chidi, and a wrong person is the costly mistake. Sound is compared by consonants alone.
+         */
+        fun namesSoundAlike(repaired: String, heard: String, known: Known): Boolean {
+            val was = words(heard).split(' ')
+            val now = words(repaired).split(' ')
+            val added = now.filter { it !in was }
+            fun brought(listed: List<String>) = listed.partition { name -> words(name).split(' ').any { it in added } }
+            val (names, otherNames) = brought(known.names)
+            val (apps, otherApps) = brought(known.apps)
+            if (names.isEmpty() && apps.isEmpty()) return true
+            // A person is weighed against the other people and an app against the other apps.
+            val others = (if (names.isEmpty()) emptyList() else otherNames) + (if (apps.isEmpty()) emptyList() else otherApps)
+            val from = consonants(was.filter { it !in now }.joinToString(""))
+            val score = alike(from, consonants(added.joinToString("")))
+            // "and go see" is nearer Ngozi than Adaeze: a listed name that fits better means the wrong one was picked.
+            return score >= SOUNDS_ALIKE && others.none { alike(from, consonants(it)) > score }
+        }
+
+        private fun alike(a: String, b: String): Double {
+            val longest = maxOf(a.length, b.length)
+            return if (longest == 0) 0.0 else 1 - distance(a, b).toDouble() / longest
+        }
+
+        /** Consonants by the sound they make, so that "s" and "z", or "c" and "k", count as the same. */
+        internal fun consonants(text: String): String {
+            val folded = text.lowercase().replace("x", "ks").replace("ph", "f").replace("ch", "x").replace("sh", "x").replace("th", "t")
+            val sounds = folded.mapNotNull {
+                when (it) {
+                    'b', 'p' -> 'P'; 'd' -> 'D'; 't' -> 'T'; 'g', 'k', 'c', 'q' -> 'K'; 's', 'z' -> 'S'; 'x', 'j' -> 'X'
+                    'f', 'v' -> 'F'; 'm' -> 'M'; 'n' -> 'N'; 'l' -> 'L'; 'r' -> 'R'; 'w' -> 'W'
+                    else -> null
+                }
+            }
+            return sounds.filterIndexed { i, c -> i == 0 || sounds[i - 1] != c }.joinToString("")
+        }
+
+        private fun distance(a: String, b: String): Int {
+            var row = IntArray(b.length + 1) { it }
+            for (i in 1..a.length) {
+                val next = IntArray(b.length + 1)
+                next[0] = i
+                for (j in 1..b.length) next[j] = minOf(row[j] + 1, next[j - 1] + 1, row[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                row = next
+            }
+            return row[b.length]
+        }
+
+        private const val SOUNDS_ALIKE = 0.5
         private const val REPAIR_GRACE_MS = 400L
         private const val MAX_ADDED_WORDS = 2
         private const val SHORT_WORDS = 4
