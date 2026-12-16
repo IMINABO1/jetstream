@@ -14,7 +14,9 @@ import dev.jetstream.core.agent.Provider
 import dev.jetstream.core.agent.SpeechKind
 import dev.jetstream.core.agent.Triage
 import dev.jetstream.core.agent.UtteranceJudge
+import dev.jetstream.core.agent.UtteranceRepair
 import dev.jetstream.core.agent.Verdict
+import dev.jetstream.core.attention.Known
 import dev.jetstream.core.attention.Moment
 import dev.jetstream.core.attention.Scene
 import dev.jetstream.core.claude.ClaudeModelSession
@@ -44,6 +46,9 @@ object Judges {
         JudgeChoice.LUNA -> OpenAiJudge(apiKey, choice.model)
         JudgeChoice.JEV -> JevJudge(apiKey, choice.model)
     }
+
+    /** Only OpenAI's small model has been measured at repairing; null leaves what was heard as it is. */
+    fun repair(choice: JudgeChoice, apiKey: String): UtteranceRepair? = if (choice == JudgeChoice.LUNA) OpenAiRepair(apiKey, choice.model) else null
 
     internal val JSON = ObjectMapper()
     internal val MEDIA = "application/json".toMediaType()
@@ -106,7 +111,7 @@ class OpenAiJudge(
                 "instructions" to Triage.prompt(scene.moment),
                 "input" to Triage.describe(scene, utterance),
                 "reasoning" to mapOf("effort" to "none"),
-                "max_output_tokens" to 120,
+                "max_output_tokens" to 60,
                 "store" to false,
             ),
             http,
@@ -114,6 +119,30 @@ class OpenAiJudge(
         val text = reply.path("output").filter { it.path("type").asText() == "message" }
             .flatMap { it.path("content").toList() }.joinToString("") { it.path("text").asText("") }
         return Triage.parse(text, scene.moment)
+    }
+}
+
+class OpenAiRepair(
+    private val apiKey: String,
+    private val model: String,
+    private val url: String = "https://api.openai.com/v1/responses",
+    private val http: OkHttpClient = Judges.http,
+) : UtteranceRepair {
+    override suspend fun repair(utterance: String, known: Known): String? {
+        val reply = Judges.post(
+            url, apiKey,
+            mapOf(
+                "model" to model,
+                "instructions" to Triage.REPAIR_PROMPT,
+                "input" to Triage.describe(known, utterance),
+                "reasoning" to mapOf("effort" to "none"),
+                "max_output_tokens" to 120,
+                "store" to false,
+            ),
+            http,
+        )
+        return reply.path("output").filter { it.path("type").asText() == "message" }
+            .flatMap { it.path("content").toList() }.joinToString("") { it.path("text").asText("") }.takeIf { it.isNotBlank() }
     }
 }
 

@@ -111,10 +111,6 @@ def describe(task, said):
         lines += [f'- {r["seconds_ago"]} s ago, asked "{r["request"]}", ended with "{r["reply"]}"' for r in task["recent"]]
     if "active_seconds_ago" in task:
         lines.append(f'JetStream last said something {task["active_seconds_ago"]} s ago.')
-    if task.get("apps"):
-        lines.append("Installed apps: " + ", ".join(task["apps"]))
-    if task.get("names"):
-        lines.append("Names on screen or used before: " + ", ".join(task["names"]))
     if task.get("heard"):
         lines.append("Heard just before, oldest first:")
         lines += [f'- {h["seconds_ago"]} s ago, {h["taken"]}: "{h["said"]}"' for h in task["heard"]]
@@ -260,26 +256,50 @@ def converse(data, model, call, show, history):
           f"{wrongly} acted on wrongly, {lost} ignored wrongly")
 
 
+def is_repair_of(repaired, heard):
+    """The same check as Triage.isRepairOf in the app."""
+    words = lambda text: re.sub(r"[^a-z' ]", " ", text.lower().replace("\u2019", "'")).split()
+    was, now = words(heard), words(repaired)
+    if was == now or len(now) > len(was) + 2 or len(now) * 2 < len(was):
+        return False
+    kept = sum(w in now for w in was) + sum(w in was for w in now)
+    return kept * 2 >= len(was) + len(now) or len(was) <= 4
+
+
 def repair(data, model, call, show):
-    """Whether the judge's second line turns a misheard sentence into what was said, and leaves a correct one alone."""
-    system, set_ = prompt("idle"), data["mishearings"]
-    fixed = kept = wrong = 0
-    rows = set_["rows"]
-    for row in rows:
-        task = {"moment": "idle", "apps": set_["apps"], "names": set_["names"]}
-        reply, _, _, _ = call(model, system, describe(task, row["said"]))
-        lines = [line.strip() for line in reply.strip().splitlines() if line.strip()]
-        got = lines[1].strip('"') if len(lines) > 1 else row["said"]
-        ok = plain(got) == plain(row.get("meant", row["said"]))
-        fixed += ok and "meant" in row
-        kept += ok and "meant" not in row
-        # The costly miss: a sentence turned into something that was not said.
-        changed_wrongly = not ok and plain(got) != plain(row["said"])
-        wrong += changed_wrongly
-        if show and not ok:
-            print(f'  {"changed to" if changed_wrongly else "left as"} "{got}"; meant "{row.get("meant", row["said"])}"')
-    meant = sum("meant" in row for row in rows)
-    print(f"{model}, mishearings: {fixed}/{meant} repaired, {kept}/{len(rows) - meant} correct sentences left alone, {wrong} changed to something not said")
+    """Whether the repair turns a misheard sentence into what was said, and leaves the rest alone. Scored by kind of error."""
+    system = re.search(r'const val REPAIR_PROMPT = """(.*?)"""', kotlin("agent/Triage.kt"), re.S).group(1)
+    set_ = data["mishearings"]
+    times, tokens_in, tokens_out = [], 0, 0
+    for name, rows in (("synthetic", set_["rows"]), ("from a real session", set_["patterns"])):
+        tally = {}
+        for row in rows:
+            lines = ["Installed apps: " + ", ".join(set_["apps"]), "Names on screen or used before: " + ", ".join(set_["names"])]
+            others = [r for r in row.get("readings", []) if r.strip() != row["said"].strip()]
+            if others:
+                lines.append("Other readings from the recognizer: " + "; ".join(f'"{r}"' for r in others))
+            lines.append(f'Heard: "{row["said"]}"')
+            reply, ms, t_in, t_out = call(model, system, "\n".join(lines))
+            times.append(ms); tokens_in += t_in; tokens_out += t_out
+            got = (reply.strip().splitlines() or [""])[0].strip('" ')
+            if not is_repair_of(got, row["said"]):
+                got = row["said"]
+            ok = plain(got) == plain(row.get("meant", row["said"]))
+            # The costly miss: a sentence turned into something that was not said.
+            changed_wrongly = not ok and plain(got) != plain(row["said"])
+            t = tally.setdefault(row.get("kind", "all"), {"fixed": 0, "to_fix": 0, "kept": 0, "to_keep": 0, "wrong": 0})
+            t["to_fix" if "meant" in row else "to_keep"] += 1
+            t["fixed" if "meant" in row else "kept"] += ok
+            t["wrong"] += changed_wrongly
+            if show and not ok:
+                print(f'  [{row.get("kind", name)}] "{row["said"]}" {"changed to" if changed_wrongly else "left as"} "{got}"; meant "{row.get("meant", row["said"])}"')
+        for kind, t in tally.items():
+            print(f'{model}, repair, {name}{"" if kind == "all" else ", " + kind}: {t["fixed"]}/{t["to_fix"]} repaired, '
+                  f'{t["kept"]}/{t["to_keep"]} left alone rightly, {t["wrong"]} changed to something not said')
+    price_in, price_out = PRICES.get(model, (0, 0))
+    times.sort()
+    print(f"{len(times)} calls: median {statistics.median(times):.0f} ms, 90th percentile {times[int(len(times) * 0.9) - 1]:.0f} ms; "
+          f"spent ${(tokens_in * price_in + tokens_out * price_out) / 1_000_000:.4f}")
 
 
 def check(data):

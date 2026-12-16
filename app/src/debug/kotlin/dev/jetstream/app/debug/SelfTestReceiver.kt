@@ -54,6 +54,7 @@ import java.io.IOException
  * With `--ez offer true` or `false` it answers "Was that for me?" as a tap on Yes or No would.
  * With `--ez pc_bridge true` it turns the PC bridge on,
  * and with `--ez priority_tier true` OpenAI's priority tier.
+ * `--ez repair_speech true` turns on the small model's repair of misheard words.
  * `--ez check_unsure_sends true` turns on the stop before a send when it is unsure what it heard.
  * With `--ez speech_languages true` it logs the languages of the on-device recognizer, and `--es speech_language en-GB` picks one.
  * With `--ez import_key true` it saves the API key found in `api-key.txt` in that directory, deletes
@@ -119,6 +120,11 @@ class SelfTestReceiver : BroadcastReceiver() {
         if (intent.hasExtra("speech_language")) {
             val tag = intent.getStringExtra("speech_language").orEmpty()
             (context.applicationContext as JetStreamApp).settings.update { it.copy(speechLanguage = tag) }
+            return
+        }
+        if (intent.hasExtra("repair_speech")) {
+            val on = intent.getBooleanExtra("repair_speech", false)
+            (context.applicationContext as JetStreamApp).settings.update { it.copy(repairSpeech = on) }
             return
         }
         if (intent.hasExtra("check_unsure_sends")) {

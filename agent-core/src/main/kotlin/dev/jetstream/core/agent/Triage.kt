@@ -1,9 +1,12 @@
 package dev.jetstream.core.agent
 
+import dev.jetstream.core.attention.Known
 import dev.jetstream.core.attention.Moment
 import dev.jetstream.core.attention.Scene
 import dev.jetstream.core.within
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 /** What something heard turned out to be. Which of these are possible depends on the [Moment]; see [Triage.kinds]. */
 enum class SpeechKind {
@@ -38,12 +41,17 @@ fun interface UtteranceJudge {
     suspend fun judge(utterance: String, scene: Scene): Verdict
 }
 
+/** A fast model that writes an utterance as it was most likely said. Throws [ModelException] when it cannot be reached. */
+fun interface UtteranceRepair {
+    suspend fun repair(utterance: String, known: Known): String?
+}
+
 /**
  * Sorts one sentence. Words that need no judgement are settled here; the rest go to [judge]. When the judge is missing,
  * slow or broken the answer is [SpeechKind.UNSURE], and what to do about that is decided in
  * [dev.jetstream.core.attention.Attention], because it depends on what JetStream is in the middle of.
  */
-class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1500) {
+class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1500, private val repair: UtteranceRepair? = null) {
 
     suspend fun classify(utterance: String, scene: Scene): Verdict {
         // "Yes" is a murmur only during a task: at any other time it may answer something.
@@ -51,16 +59,35 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
         judge ?: return Verdict(SpeechKind.UNSURE, source = "no judge")
         val started = System.nanoTime()
         fun ms() = (System.nanoTime() - started) / 1_000_000
-        val verdict = try {
-            within(timeoutMs) { judge.judge(utterance, scene) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Not only ModelException: a key with a stray character in it makes the HTTP client throw something else.
-            return Verdict(SpeechKind.UNSURE, source = "judge failed", ms = ms())
+        val known = scene.known?.takeIf { repair != null && scene.moment !is Moment.Working }
+        return coroutineScope {
+            // Asked alongside the judge, whose own question stays as it was measured.
+            val repaired = known?.let { async { repaired(utterance, it) } }
+            val first = judged(utterance, scene)
+            // A repair that is not back soon after the judge is done without, so a slow one costs at most this.
+            val heardAs = repaired?.let { pending -> within(REPAIR_GRACE_MS) { pending.await() }.also { pending.cancel() } }
+            // The label was given to the words as misheard, so the repaired sentence is judged in its own right.
+            val verdict = if (heardAs == null) first else judged(heardAs, scene).takeIf { it.source == "judge" } ?: first
+            verdict.copy(ms = ms(), heardAs = heardAs)
         }
-        return verdict?.copy(ms = ms(), heardAs = verdict.heardAs?.takeIf { isRepairOf(it, utterance) })
-            ?: Verdict(SpeechKind.UNSURE, source = "judge timed out", ms = ms())
+    }
+
+    private suspend fun judged(utterance: String, scene: Scene): Verdict = try {
+        within(timeoutMs) { judge!!.judge(utterance, scene) } ?: Verdict(SpeechKind.UNSURE, source = "judge timed out")
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // Not only ModelException: a key with a stray character in it makes the HTTP client throw something else.
+        Verdict(SpeechKind.UNSURE, source = "judge failed")
+    }
+
+    /** Null when the repair is missing, slow, broken, the same words, or strays too far from what was heard. */
+    private suspend fun repaired(utterance: String, known: Known): String? = try {
+        within(timeoutMs) { repair!!.repair(utterance, known) }?.trim('"', ' ')?.lines()?.firstOrNull()?.takeIf { isRepairOf(it, utterance) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     companion object {
@@ -114,10 +141,11 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
             return kept * 2 >= (was.size + now.size) || was.size <= SHORT_WORDS
         }
 
+        private const val REPAIR_GRACE_MS = 400L
         private const val MAX_ADDED_WORDS = 2
         private const val SHORT_WORDS = 4
 
-        /** Reads the judge's reply: a label on the first line; on the second the answer to a question during a task, and otherwise the sentence as it was likely said. */
+        /** Reads the judge's reply: a label on the first line, and for a question the answer on the second. */
         fun parse(reply: String, moment: Moment): Verdict {
             val lines = reply.trim().lines().map { it.trim() }.filter { it.isNotEmpty() }
             val label = lines.firstOrNull()?.uppercase()?.filter { it.isLetter() || it == '_' }.orEmpty()
@@ -125,7 +153,7 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
             val answer = lines.drop(1).joinToString(" ").takeIf { kind == SpeechKind.QUESTION && it.isNotBlank() && it != "?" }
             // A question it could not answer from what it was told belongs to the model doing the task.
             return if (kind == SpeechKind.QUESTION && answer == null) Verdict(SpeechKind.NEW_GOAL, source = "judge")
-            else Verdict(kind, answer, "judge", heardAs = lines.getOrNull(1)?.trim('"', ' ')?.takeIf { moment !is Moment.Working && it.isNotBlank() })
+            else Verdict(kind, answer, "judge")
         }
 
         /** During a task the judge gets the task alone, which is what its prompt was measured with. */
@@ -149,13 +177,16 @@ class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1
                         .append(it.reply.take(MAX_QUOTE)).append("\"\n")
                 }
                 scene.activeSecondsAgo?.let { append("JetStream last said something ").append(it).append(" s ago.\n") }
-                scene.known?.let { known ->
-                    if (known.apps.isNotEmpty()) append("Installed apps: ").append(known.apps.take(MAX_APPS).joinToString(", ")).append('\n')
-                    if (known.names.isNotEmpty()) append("Names on screen or used before: ").append(known.names.take(MAX_NAMES).joinToString(", ")).append('\n')
-                    val others = known.alternatives.filter { it.trim() != utterance.trim() }.take(MAX_READINGS)
-                    if (others.isNotEmpty()) append("Other readings from the recognizer: ").append(others.joinToString("; ") { "\"${it.take(MAX_QUOTE)}\"" }).append('\n')
-                }
             }
+            append("Heard: \"").append(utterance).append('"')
+        }
+
+        /** What the repair is told: the apps and names it may resolve to, and the recognizer's other readings. */
+        fun describe(known: Known, utterance: String): String = buildString {
+            if (known.apps.isNotEmpty()) append("Installed apps: ").append(known.apps.take(MAX_APPS).joinToString(", ")).append('\n')
+            if (known.names.isNotEmpty()) append("Names on screen or used before: ").append(known.names.take(MAX_NAMES).joinToString(", ")).append('\n')
+            val others = known.alternatives.filter { it.trim() != utterance.trim() }.take(MAX_READINGS)
+            if (others.isNotEmpty()) append("Other readings from the recognizer: ").append(others.joinToString("; ") { "\"${it.take(MAX_QUOTE)}\"" }).append('\n')
             append("Heard: \"").append(utterance).append('"')
         }
 
@@ -177,25 +208,25 @@ UNSURE: it could be an instruction to the assistant but you cannot tell.
 
 Speech aimed at the assistant usually names something the assistant can do on the phone or refers to the task. Speech that fits a conversation between people, with no connection to the task or the phone, is IGNORE. When an utterance might be an instruction and might not, answer UNSURE, never IGNORE."""
 
-        const val IDLE_PROMPT = """You sort speech picked up by a microphone that is left open all day for JetStream, an assistant that operates this phone or tablet: it opens apps, changes settings, sends messages, sets alarms and timers, plays media, searches and reads the screen. JetStream is not doing anything at the moment. Most of what it hears is not for it: its user talks to other people, on calls and to themself, and other people, a television, a video or a radio may be audible. You are told what JetStream did recently and one transcribed utterance. Reply with exactly one label on the first line, and on the second line the utterance as it was most likely said.
+        const val IDLE_PROMPT = """You sort speech picked up by a microphone that is left open all day for JetStream, an assistant that operates this phone or tablet: it opens apps, changes settings, sends messages, sets alarms and timers, plays media, searches and reads the screen. JetStream is not doing anything at the moment. Most of what it hears is not for it: its user talks to other people, on calls and to themself, and other people, a television, a video or a radio may be audible. You are told what JetStream did recently and one transcribed utterance. Reply with exactly one label on the first line and nothing else.
 
 REQUEST: the user is telling or asking JetStream to do or find out something now. It is phrased as an order or a question to an assistant and is something a phone can do, or it is a short follow-up that only makes sense as a continuation of what JetStream has just done, or it answers a question at the end of JetStream's last reply.
 IGNORE: anything else. Talk with another person, even about phones, apps, settings or JetStream itself. Thinking aloud, a wish, a plan or a habit that orders nothing now. Telling what someone said. An order to a person, a child or a pet. Narration, dialogue, advertising or instructions from a television, a video or a call. A fragment with no clear instruction.
 UNSURE: it could well be a request to JetStream and could as well be meant for someone else.
 
-Naming something a phone can do is not enough: "I should really turn on dark mode at some point" is IGNORE, "turn on dark mode" is REQUEST. A sentence that calls JetStream by name and then tells or asks it something is REQUEST, and one that tells someone about JetStream is IGNORE. The name may be misspelt, as in "jet stream". The longer ago JetStream was last used, the less likely a follow-up is. A wrong REQUEST makes the phone act on a private conversation, and UNSURE only shows a button, so between those two answer UNSURE.
+Naming something a phone can do is not enough: "I should really turn on dark mode at some point" is IGNORE, "turn on dark mode" is REQUEST. A sentence that calls JetStream by name and then tells or asks it something is REQUEST, and one that tells someone about JetStream is IGNORE. The name may be misspelt, as in "jet stream". The longer ago JetStream was last used, the less likely a follow-up is. A wrong REQUEST makes the phone act on a private conversation, and UNSURE only shows a button, so between those two answer UNSURE."""
 
-The utterance comes from a speech recognizer, which mishears names, app names and short words, splits words in the wrong place and writes a word that sounds alike. On the second line write the utterance as it was most likely said, and label that. You may be told the installed apps, the names of people and chats on screen or used before, and other readings the recognizer offered. A name or app that is only close in sound to one of those ("a path rest" for "Epaphras", "spot if I" for "Spotify") becomes that one, and a reading among the others that makes sense where the first does not may be taken. Never put in a name or app that is in none of those and was not in the utterance, and never change words that already make sense: "she has epilepsy" and "what's up with you" stay as they are. When nothing needs changing, repeat the utterance as it is."""
+        const val REPAIR_PROMPT = """A speech recognizer wrote down something said near a phone that JetStream, a voice assistant, operates. Recognizers mishear names, app names and short words, split words in the wrong place and write a word that sounds alike. Write the utterance as it was most likely said, on one line and with nothing else.
 
-        const val ASKING_PROMPT = """You sort speech picked up by an open microphone while JetStream, an assistant that operates this phone, waits for its user to answer a question. The user may be talking to someone else meanwhile, and other people or a television may be audible. You are told the question and one transcribed utterance. Reply with exactly one label on the first line, and on the second line the utterance as it was most likely said.
+You may be told the installed apps, the names of people and chats on screen or used before, and other readings the recognizer offered. A name or app that is only close in sound to one of those ("all you me day" for "Olumide", "spot if I" for "Spotify") becomes that one, and a reading among the others that makes sense where the first does not may be taken. Never put in a name or app that is in none of those and was not in the utterance, and never change words that already make sense: "it rained all day" and "what's up with you" stay as they are. A sentence that stops short stays short: do not finish it. Words that make no sense together and that nothing here explains stay as they are. When nothing needs changing, repeat the utterance as it is."""
+
+        const val ASKING_PROMPT = """You sort speech picked up by an open microphone while JetStream, an assistant that operates this phone, waits for its user to answer a question. The user may be talking to someone else meanwhile, and other people or a television may be audible. You are told the question and one transcribed utterance. Reply with exactly one label on the first line and nothing else.
 
 ANSWER: it answers the question, says the user does not know or does not mind, or tells JetStream to do something else instead.
 STOP: the user wants the whole task abandoned.
 IGNORE: not a reply to JetStream. Talk with another person, thinking aloud that settles nothing, a television, a fragment that does not fit the question.
 UNSURE: it could be the answer and could as well be meant for someone else.
 
-A short reply that fits the question, such as "yes", a name or "the second one", is ANSWER. Words that fit a conversation between people and not the question are IGNORE.
-
-The utterance comes from a speech recognizer, which mishears names, app names and short words, splits words in the wrong place and writes a word that sounds alike. On the second line write the utterance as it was most likely said, and label that. You may be told the installed apps, the names of people and chats on screen or used before, and other readings the recognizer offered. A name or app that is only close in sound to one of those ("a path rest" for "Epaphras", "spot if I" for "Spotify") becomes that one, and a reading among the others that makes sense where the first does not may be taken. Never put in a name or app that is in none of those and was not in the utterance, and never change words that already make sense: "she has epilepsy" and "what's up with you" stay as they are. When nothing needs changing, repeat the utterance as it is."""
+A short reply that fits the question, such as "yes", a name or "the second one", is ANSWER. Words that fit a conversation between people and not the question are IGNORE."""
     }
 }

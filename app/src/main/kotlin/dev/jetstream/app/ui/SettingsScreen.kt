@@ -275,6 +275,11 @@ fun SettingsScreen(
                         settings.onDeviceSpeech,
                     ) { on -> onChange { it.copy(onDeviceSpeech = on) } }
                     SpeechLanguage(settings.speechLanguage, speechLanguages, onDownloadLanguage) { tag -> onChange { it.copy(speechLanguage = tag) } }
+                    Toggle(
+                        "Work out misheard words",
+                        "A small OpenAI model rewrites what the recognizer wrote when a name or app was plainly misheard. Besides the sentence it is sent the names of your installed apps and the short names on screen and in your recent requests. Needs an OpenAI key. A corrected request that would message or call someone is shown first.",
+                        settings.repairSpeech,
+                    ) { on -> onChange { it.copy(repairSpeech = on) } }
                     Labelled("Act after a pause of", if (settings.speechSettleMs == 0) "the recognizer decides" else "${settings.speechSettleMs} ms")
                     Slider(
                         value = settings.speechSettleMs.toFloat(),

@@ -297,7 +297,8 @@ class AgentRuntime(
             JudgeChoice.LUNA,
         )
         val judge = choices.firstNotNullOfOrNull { choice -> settings.apiKey(choice.provider)?.let { Judges.create(choice, it) } }
-        return Triage(judge)
+        val repair = settings.apiKey(Provider.OPENAI)?.takeIf { current.repairSpeech }?.let { Judges.repair(JudgeChoice.LUNA, it) }
+        return Triage(judge, repair = repair)
     }
 
     private fun startModel(device: DeviceController, current: AppSettings, message: String) {

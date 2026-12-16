@@ -5,6 +5,7 @@ import dev.jetstream.core.agent.ModelException
 import dev.jetstream.core.agent.SpeechKind
 import dev.jetstream.core.agent.Triage
 import dev.jetstream.core.agent.UtteranceJudge
+import dev.jetstream.core.agent.UtteranceRepair
 import dev.jetstream.core.agent.Verdict
 import dev.jetstream.core.attention.Attention
 import dev.jetstream.core.attention.Hearing
@@ -13,6 +14,10 @@ import dev.jetstream.core.attention.Moment
 import dev.jetstream.core.attention.Scene
 import dev.jetstream.core.attention.Utterance
 import dev.jetstream.core.voice.VoiceMatch
+import kotlin.system.measureTimeMillis
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -22,10 +27,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import kotlin.system.measureTimeMillis
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AttentionTest {
@@ -91,32 +92,35 @@ class AttentionTest {
     }
 
     @Test
-    fun `a sentence the judge repaired is acted on as repaired, and shown first when it would reach someone`() = runTest {
-        val judge = UtteranceJudge { said, _ ->
+    fun `a repaired sentence is acted on as repaired, and shown first when it would reach someone`() = runTest {
+        val judge = UtteranceJudge { _, _ -> Verdict(SpeechKind.REQUEST, source = "judge") }
+        val repair = UtteranceRepair { said, _ ->
             when (said) {
-                "open spot if I and play jazz" -> Verdict(SpeechKind.REQUEST, heardAs = "open Spotify and play jazz", source = "judge")
-                "send a message to a path rest" -> Verdict(SpeechKind.REQUEST, heardAs = "send a message to Epaphras", source = "judge")
-                else -> Verdict(SpeechKind.REQUEST, heardAs = said, source = "judge")
+                "open spot if I and play jazz" -> "open Spotify and play jazz"
+                "send a message to all you me day" -> "send a message to Olumide"
+                else -> said
             }
         }
-        val attention = Attention({ Triage(judge) }, clock = { currentTime })
+        val attention = Attention({ Triage(judge, repair = repair) }, clock = { currentTime })
         assertEquals(Hearing.Start("open Spotify and play jazz"), attention.hear("open spot if I and play jazz", Moment.Idle))
         // The repair may have picked the wrong person, and a message cannot be taken back.
-        assertEquals(Hearing.Offer("send a message to Epaphras"), attention.hear("send a message to a path rest", Moment.Idle))
+        assertEquals(Hearing.Offer("send a message to Olumide"), attention.hear("send a message to all you me day", Moment.Idle))
         assertEquals(Hearing.Start("send Tunde a message saying hello"), attention.hear("send Tunde a message saying hello", Moment.Idle))
     }
 
     @Test
-    fun `the judge is told the apps, the names and the recognizer's other readings, but not during a task`() = runTest {
-        val seen = mutableListOf<Scene>()
-        val judge = UtteranceJudge { _, scene -> seen += scene; Verdict(SpeechKind.IGNORE, source = "judge") }
-        val attention = Attention({ Triage(judge) }, { listOf("Spotify") }, { currentTime }, names = { listOf("Epaphras") })
-        attention.hear(Utterance("find a path rest", alternatives = listOf("find a path rest", "find Epaphras"))) { Moment.Idle }
+    fun `the repair is told the apps, the names and the recognizer's other readings, the judge is not, and nothing is repaired during a task`() = runTest {
+        val seen = mutableListOf<Known>()
+        val told = mutableListOf<String>()
+        val judge = UtteranceJudge { said, scene -> told += Triage.describe(scene, said); Verdict(SpeechKind.IGNORE, source = "judge") }
+        val repair = UtteranceRepair { said, known -> seen += known; said }
+        val attention = Attention({ Triage(judge, repair = repair) }, { listOf("Spotify") }, { currentTime }, names = { listOf("Olumide") })
+        attention.hear(Utterance("find all you me day", alternatives = listOf("find all you me day", "find Olumide"))) { Moment.Idle }
         attention.hear(Utterance("not that one")) { working }
-        assertEquals(Known(listOf("Spotify"), listOf("Epaphras"), listOf("find a path rest", "find Epaphras")), seen[0].known)
-        assertEquals(null, seen[1].known)
-        val told = Triage.describe(seen[0], "find a path rest")
-        assertTrue("Installed apps: Spotify" in told && "Names on screen or used before: Epaphras" in told && "Other readings from the recognizer: \"find Epaphras\"" in told, told)
+        assertEquals(listOf(Known(listOf("Spotify"), listOf("Olumide"), listOf("find all you me day", "find Olumide"))), seen)
+        assertTrue(told.none { "Spotify" in it || "Olumide" in it }, told.toString())
+        val asked = Triage.describe(seen[0], "find all you me day")
+        assertTrue("Installed apps: Spotify" in asked && "Names on screen or used before: Olumide" in asked && "Other readings from the recognizer: \"find Olumide\"" in asked, asked)
     }
 
     @Test
