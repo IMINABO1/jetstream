@@ -307,7 +307,7 @@ class Attention(
 
         private val STOPPING = setOf("stop", "no", "please", "now", "wait", "just", "it", "that", "ok", "okay", "everything")
         private val YES = setOf("yes", "yeah", "yep", "ok", "okay", "sure", "go ahead", "do it", "yes do it", "confirm", "yes please")
-        private val ALLOW = Regex("(?:yes |okay |ok )?allow(?: it| that| (?:jet ?streams?|it) to (?:do|press|delete|remove) (?:it|that))?")
+        private val ALLOW = Regex("(?:yes |okay |ok )?(?:send it|allow(?: it| that| (?:jet ?streams?|it) to (?:do|press|delete|remove) (?:it|that))?)")
         private val REFUSING = setOf("no", "nope", "don't", "deny", "never", "not")
         private val REFUSING_LAST = setOf("don't", "not")
         private val NEVER_MIND = setOf("never mind", "nevermind", "no never mind", "oh never mind", "forget it")

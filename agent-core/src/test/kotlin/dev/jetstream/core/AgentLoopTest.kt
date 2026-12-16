@@ -38,6 +38,19 @@ class AgentLoopTest {
     private fun UserTurn.texts() = parts.filterIsInstance<Part.Text>().map { it.text }
 
     @Test
+    fun `a finished task is condensed to what was asked and the steps taken, and one that was cut short stays open`() = runTest {
+        val cutOff = ModelTurn("", emptyList(), StopKind.MAX_TOKENS)
+        val session = ScriptedModelSession(listOf(cutOff, tools(tap("a")), done("Dark mode is on.")), marks = true)
+        val loop = AgentLoop(device, session)
+        assertTrue(loop.run("open the settings") is AgentOutcome.Failed)
+        assertTrue(session.condensed.isEmpty())
+        assertEquals(AgentOutcome.Completed("Dark mode is on."), loop.run("turn on dark mode"))
+        val (asked, account) = session.condensed.single()
+        assertTrue("open the settings" in asked && "turn on dark mode" in asked, asked)
+        assertEquals("Dark mode is on.\n(Steps taken: tap)", account)
+    }
+
+    @Test
     fun `runs tool calls in order and attaches one observation to the last result`() = runTest {
         val session = ScriptedModelSession(listOf(tools(tap("a"), tap("b", 200, 200)), done("All set.")))
         val events = mutableListOf<AgentEvent>()

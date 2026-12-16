@@ -252,7 +252,7 @@ class AttentionTest {
     @Test
     fun `a risky press is allowed only by plain words in the enrolled voice`() = runTest {
         val attention = attention()
-        listOf("allow it", "Allow JetStream to do it", "yes, allow jet stream to delete it").forEach {
+        listOf("allow it", "Allow JetStream to do it", "yes, allow jet stream to delete it", "send it", "yes send it").forEach {
             assertEquals(Hearing.Allow, attention.hear(it, confirming, VoiceMatch.SAME), it)
         }
         assertEquals(Hearing.Ignore, attention.hear("allow the children to do it", confirming, VoiceMatch.SAME))

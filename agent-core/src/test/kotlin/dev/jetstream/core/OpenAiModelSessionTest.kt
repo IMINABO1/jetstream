@@ -144,4 +144,43 @@ class OpenAiModelSessionTest {
         assertTrue("first" in sent && "second" in sent)
         assertTrue("did you feed the dog" !in sent)
     }
+
+    @Test
+    fun `an answered turn is kept without the screen it showed, and what came before it is sent unchanged`() = runBlocking {
+        server.enqueue(stream(toolReply))
+        server.enqueue(stream(toolReply))
+        server.enqueue(stream(textReply))
+        val session = session()
+        fun screen(n: Int) = listOf(Part.Image(byteArrayOf(n.toByte())), Part.Text("screen $n elements", passing = true))
+        session.send(UserTurn(parts = listOf(Part.Text("turn on dark mode")) + screen(1)))
+        session.send(UserTurn(listOf(ToolResult("call_1", listOf(Part.Text("Opened.")) + screen(2)))))
+        session.send(UserTurn(listOf(ToolResult("call_1", listOf(Part.Text("Switched on.")) + screen(3)))))
+
+        val first = server.takeRequest().body.readUtf8()
+        val second = server.takeRequest().body.readUtf8()
+        val third = server.takeRequest().body.readUtf8()
+        assertTrue("screen 1 elements" in first && "input_image" in first)
+        assertTrue("screen 1 elements" !in second && "screen 2 elements" in second && "turn on dark mode" in second)
+        assertTrue("screen 2 elements" !in third && "screen 3 elements" in third && "Opened." in third && UserTurn.SCREEN_LEFT_OUT in third)
+        assertEquals(1, Regex("input_image").findAll(third).count())
+        // The prompt cache holds only if the earlier part of the conversation is byte for byte what was sent before.
+        val kept = second.substringAfter("\"input\":[").substringBefore("screen 2 elements").substringBeforeLast("{\"type\":\"function_call_output\"")
+        assertTrue(kept.length > 50 && kept in third, kept)
+    }
+
+    @Test
+    fun `a finished task is condensed to what was asked and done`() = runBlocking {
+        repeat(3) { server.enqueue(stream(textReply)) }
+        val session = session()
+        session.send(UserTurn(parts = listOf(Part.Text("first"))))
+        val mark = session.mark()
+        session.send(UserTurn(parts = listOf(Part.Text("open the display page"), Part.Text("a long list of elements", passing = true))))
+        session.condense(mark, "open the display page", "Opened it. (Steps taken: open_settings \"display\")")
+        session.send(UserTurn(parts = listOf(Part.Text("do that again"))))
+
+        repeat(2) { server.takeRequest() }
+        val sent = server.takeRequest().body.readUtf8()
+        assertTrue("first" in sent && "open the display page" in sent && "Steps taken: open_settings" in sent && "do that again" in sent)
+        assertTrue("a long list of elements" !in sent && UserTurn.SCREEN_LEFT_OUT !in sent)
+    }
 }

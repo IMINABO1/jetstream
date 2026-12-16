@@ -279,9 +279,9 @@ fun SettingsScreen(
                     Slider(
                         value = settings.speechSettleMs.toFloat(),
                         onValueChange = { v -> onChange { it.copy(speechSettleMs = (v / 100f).roundToInt() * 100) } },
-                        valueRange = 0f..2000f,
+                        valueRange = 0f..3000f,
                     )
-                    Hint("How long the words you said must stay unchanged before JetStream acts on them. Shorter is quicker but can cut you off mid-sentence. 0 waits for the speech recognizer to decide you have finished, which is often a second or two.")
+                    Hint("How long you must be quiet, with no new words, before JetStream acts on what you said. Shorter is quicker but can cut you off when you stop to think. 0 leaves it to the speech recognizer.")
                     Toggle(
                         "Say \"On it\"",
                         "Acknowledge a spoken request at once, while the first step is still being worked out.",
@@ -370,6 +370,11 @@ fun SettingsScreen(
                         "Stricter: adds send, post, share, pay, buy, order, subscribe and submit, and tells the model to ask first.",
                         settings.strictApprovals,
                     ) { on -> onChange { it.copy(strictApprovals = on) } }
+                    Toggle(
+                        "Check before sending when unsure what it heard",
+                        "When your words were cut off, joined from two halves, taken from a draft, or the recognizer was not confident, JetStream stops before send, post, share or call and shows what it heard. Typed requests and clearly heard ones go straight through.",
+                        settings.checkUnsureSends,
+                    ) { on -> onChange { it.copy(checkUnsureSends = on) } }
                     Hint("One word or phrase per line, matched as whole words. English only: buttons labelled in other languages, or with an icon and no label, are not caught.")
                     OutlinedTextField(
                         value = settings.riskyTerms,

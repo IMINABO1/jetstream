@@ -289,12 +289,36 @@ class AgentLoop(
         val told = told(request)
         stopped = false
         usedTools = false
+        if (since == null) since = ahead?.mark ?: session.mark()
+        asked += told
         val outcome = loop(ahead?.turn ?: UserTurn(owed.map(::withoutImages), told.map { Part.Text(it) } + observe()), ahead?.reply)
+        if (outcome is AgentOutcome.Completed) condense(outcome.text)
         if (outcome is AgentOutcome.Completed) learner?.let { learn(request, it, outcome.text) }
         if (halfDone != null && halfDone.stopped == null) {
             if (usedTools || outcome !is AgentOutcome.Completed) drop(request, "the steps were not enough") else justUsed = request
         }
         return outcome
+    }
+
+    /** Where the conversation stood before the oldest task that has not been condensed yet; a task that was stopped or failed stays open. */
+    private var since: Any? = null
+    private val asked = mutableListOf<String>()
+    private val did = mutableListOf<String>()
+
+    private fun condense(reply: String) {
+        val mark = since ?: return
+        val steps = if (did.isEmpty()) "" else "\n(Steps taken: " + did.takeLast(MAX_STEPS_KEPT).joinToString("; ") + ")"
+        session.condense(mark, asked.joinToString("\n"), reply.ifBlank { "Done." } + steps)
+        // The answers a finished task still owed went with its tool calls.
+        owed = emptyList()
+        since = null
+        asked.clear()
+        did.clear()
+    }
+
+    private fun brief(call: ToolCall): String {
+        val what = STEP_ARGUMENTS.firstNotNullOfOrNull { call.input[it] as? String }?.replace(Regex("\\s+"), " ")?.take(MAX_STEP_TEXT)
+        return if (what == null) call.name else "${call.name} \"$what\""
     }
 
     private suspend fun learn(request: String, learner: ShortcutLearner, reply: String) {
@@ -540,6 +564,7 @@ class AgentLoop(
                 val outcome = if (call.name == ToolCatalog.FINISH && !mayFinish(calls, results)) NOT_FINISHED else executeOne(call)
                 onEvent(AgentEvent.ToolFinished(call, outcome))
                 results += ToolResult(call.id, listOf(Part.Text(outcome.message)), outcome.isError)
+                if (!outcome.isError && call.name != ToolCatalog.FINISH) did += brief(call)
             }
         } catch (e: CancellationException) {
             owed = results + calls.drop(results.size).map {
@@ -619,7 +644,7 @@ class AgentLoop(
         following { it.looked(seen) }
         return listOf(
             Part.Image(shot.jpeg),
-            Part.Text(header + "\n" + ElementFormatter.format(elements, current, config.maxElements)),
+            Part.Text(header + "\n" + ElementFormatter.format(elements, current, config.maxElements), passing = true),
         )
     }
 
@@ -628,6 +653,7 @@ class AgentLoop(
         while (true) {
             val said = injected.poll() ?: break
             learner?.rule("the user said more while it ran")
+            asked += said.text
             add(Part.Text((if (said.spoken) SPOKEN_PREFIX else TYPED_PREFIX) + said.text))
         }
     }
@@ -656,6 +682,10 @@ class AgentLoop(
         const val SPOKEN_PREFIX = "The user said aloud while you were working: "
 
         /** Without this a model picks its unfinished plan up again when the next request comes in. */
+        private const val MAX_STEPS_KEPT = 30
+        private const val MAX_STEP_TEXT = 60
+        private val STEP_ARGUMENTS = listOf("text", "label", "name", "page", "setting", "url", "title", "question", "key", "direction")
+
         const val STOPPED_NOTE = "The user stopped the task before this one. Whatever was left of it and of its plan is cancelled: " +
             "do not go on with it unless the user now asks for that. Do only what the user asks next."
         const val SKIPPED_FOR_SPEECH =

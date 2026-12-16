@@ -74,13 +74,15 @@ data class AppSettings(
     val stepCap: Int = 40,
     val blockedApps: String = SafetyPolicy.DEFAULT_BLOCKED_PATTERNS.joinToString("\n"),
     val confirmRisky: Boolean = true,
+    /** Stop before a send, post or call when the request may have been misheard. */
+    val checkUnsureSends: Boolean = false,
     val riskyTerms: String = RiskGate.DEFAULT_TERMS.joinToString("\n"),
     /** Off by default: only deleting stops for a yes. On adds sending, posting and paying. */
     val strictApprovals: Boolean = false,
     /** One tap on the mic keeps it listening, across requests, tasks, questions and silences, until it is tapped again. */
     val handsFree: Boolean = true,
     /** Milliseconds the heard words must stay unchanged before JetStream acts on them; 0 waits for the recognizer. */
-    val speechSettleMs: Int = 700,
+    val speechSettleMs: Int = 1500,
     val keepListening: Boolean = true,
     /** Off by default: speech keeps the microphone shut while it plays and tells the user nothing the pill does not. */
     val speakReplies: Boolean = false,
@@ -132,10 +134,13 @@ data class AppSettings(
 
     fun safetyPolicy() = SafetyPolicy(SafetyPolicy.parse(blockedApps))
 
-    fun riskGate(): RiskGate? = when {
-        !confirmRisky -> null
-        strictApprovals -> RiskGate(RiskGate.parse(riskyTerms) + RiskGate.STRICT_EXTRA_TERMS)
-        else -> RiskGate(RiskGate.parse(riskyTerms))
+    fun riskGate(unsure: () -> Boolean = { false }): RiskGate? {
+        val sending = if (checkUnsureSends) RiskGate.SENDING_TERMS else emptyList()
+        return when {
+            !confirmRisky -> if (sending.isEmpty()) null else RiskGate(emptyList(), sending, unsure)
+            strictApprovals -> RiskGate(RiskGate.parse(riskyTerms) + RiskGate.STRICT_EXTRA_TERMS)
+            else -> RiskGate(RiskGate.parse(riskyTerms), sending, unsure)
+        }
     }
 }
 
@@ -168,13 +173,14 @@ class SettingsStore(context: Context) {
             .putInt("stepCap", s.stepCap)
             .putString("blockedApps", s.blockedApps)
             .putBoolean("confirmRisky", s.confirmRisky)
+            .putBoolean("checkUnsureSends", s.checkUnsureSends)
             .putBoolean("thinking", s.thinking)
             .putBoolean("instantCommands", s.instantCommands)
             .putBoolean("learnedShortcuts", s.learnedShortcuts)
             .putBoolean("strictApprovals", s.strictApprovals)
             .putString("riskyTerms", s.riskyTerms)
             .putBoolean(HANDS_FREE, s.handsFree)
-            .putInt("speechSettleMs", s.speechSettleMs)
+            .putInt(PAUSE_KEY, s.speechSettleMs)
             .putBoolean("keepListening", s.keepListening)
             .putBoolean(SPEAK_REPLIES, s.speakReplies)
             .putBoolean("showText", s.showText)
@@ -207,10 +213,11 @@ class SettingsStore(context: Context) {
             stepCap = prefs.getInt("stepCap", d.stepCap).coerceIn(5, 100),
             blockedApps = prefs.getString("blockedApps", d.blockedApps)!!,
             confirmRisky = prefs.getBoolean("confirmRisky", d.confirmRisky),
+            checkUnsureSends = prefs.getBoolean("checkUnsureSends", d.checkUnsureSends),
             riskyTerms = prefs.getString("riskyTerms", d.riskyTerms)!!.takeUnless { it == LEGACY_RISKY_TERMS } ?: d.riskyTerms,
             strictApprovals = prefs.getBoolean("strictApprovals", d.strictApprovals),
             handsFree = prefs.getBoolean(HANDS_FREE, d.handsFree),
-            speechSettleMs = prefs.getInt("speechSettleMs", d.speechSettleMs).coerceIn(0, 2000),
+            speechSettleMs = prefs.getInt(PAUSE_KEY, d.speechSettleMs).coerceIn(0, 3000),
             keepListening = prefs.getBoolean("keepListening", d.keepListening),
             speakReplies = prefs.getBoolean(SPEAK_REPLIES, d.speakReplies),
             showText = prefs.getBoolean("showText", d.showText),
@@ -247,6 +254,8 @@ class SettingsStore(context: Context) {
     private companion object {
         // Renamed when their defaults flipped, so that installs holding the old defaults pick up the new ones.
         const val SPEAK_REPLIES = "speakAloud"
+        // Not "speechSettleMs": that key holds the 700 ms that was once the default and cut people off mid-sentence.
+        const val PAUSE_KEY = "speechPauseMs"
         const val HANDS_FREE = "listenUntilPaused"
 
         /** The word list earlier versions saved as their default, which stopped before every send. */

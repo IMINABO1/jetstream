@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import dev.jetstream.core.voice.PhraseEnd
 import dev.jetstream.core.voice.ListeningWatch
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -22,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 /** One finished phrase: the recognizer's best [text], every reading it offered, best first, and how sure it was of the best, 0 to 1. */
-data class Recognized(val text: String, val alternatives: List<String>, val confidence: Float?)
+/** [draft] when the recognizer never gave its finished result and its last draft was taken. */
+data class Recognized(val text: String, val alternatives: List<String>, val confidence: Float?, val draft: Boolean = false)
 
 data class Languages(val installed: List<String>, val downloadable: List<String>)
 
@@ -59,6 +61,10 @@ class VoiceInput(
 
     /** True when the last [listen] ended because the recognizer was refused, failed or hung, not because nobody spoke. */
     var troubled = false
+        private set
+
+    /** True when the last session heard a voice for a while and the recognizer made no words of it. */
+    var missedSpeech = false
         private set
 
     /** Listens for one utterance. Returns null on silence, an error, or when nothing was understood. */
@@ -132,6 +138,10 @@ class VoiceInput(
         var lastSign = started
         var loudest = Float.NEGATIVE_INFINITY
         var quietest = Float.POSITIVE_INFINITY
+        var lastVoiced = 0L
+        var voicedMs = 0L
+        var lastLevel = 0L
+        missedSpeech = false
         try {
             return suspendCancellableCoroutine { continuation ->
                 fun finish(text: String?, error: Int? = null, how: String = "recognizer") {
@@ -148,6 +158,10 @@ class VoiceInput(
                         // The wait after the last word is the part of voice latency that settings can change.
                         Log.i(TAG, "voice: speech ${now - began} ms, end-of-speech wait ${now - lastWord} ms, ended by $how, " +
                             (if (onDevice) "on-device" else "default") + " recognizer")
+                    }
+                    if (text.isNullOrBlank() && error == SpeechRecognizer.ERROR_NO_MATCH && voicedMs >= MISSED_AFTER_MS) {
+                        missedSpeech = true
+                        Log.i(TAG, "voice: a voice for $voicedMs ms and no words from the recognizer")
                     }
                     continuation.resume(text?.trim()?.takeIf { it.isNotEmpty() } to error)
                 }
@@ -172,13 +186,21 @@ class VoiceInput(
                         lastWord = SystemClock.elapsedRealtime()
                         if (settle <= 0) return
                         early?.let(main::removeCallbacks)
-                        early = Runnable {
-                            // The finished result corrects the draft, so it is asked for and briefly waited on before the draft is taken.
-                            recognizer.stopListening()
-                            early = Runnable {
-                                lastHeard = Recognized(latest, listOf(latest), null)
-                                finish(latest, how = "words unchanged for $settle ms, and no finished result in $FINAL_WAIT_MS ms")
-                            }.also { main.postDelayed(it, FINAL_WAIT_MS) }
+                        early = object : Runnable {
+                            override fun run() {
+                                // Unchanged words do not mean the speaker has stopped: the recognizer runs behind the voice.
+                                val wait = PhraseEnd.waitMs(SystemClock.elapsedRealtime(), lastWord, lastVoiced, settle)
+                                if (wait > 0) {
+                                    main.postDelayed(this, wait)
+                                    return
+                                }
+                                // The finished result corrects the draft, so it is asked for and briefly waited on before the draft is taken.
+                                recognizer.stopListening()
+                                early = Runnable {
+                                    lastHeard = Recognized(latest, listOf(latest), null, draft = true)
+                                    finish(latest, how = "a pause of $settle ms, and no finished result in $FINAL_WAIT_MS ms")
+                                }.also { main.postDelayed(it, FINAL_WAIT_MS) }
+                            }
                         }.also { main.postDelayed(it, settle) }
                     }
                     override fun onSegmentResults(segmentResults: Bundle) {
@@ -206,6 +228,11 @@ class VoiceInput(
                         lastSign = SystemClock.elapsedRealtime()
                         if (rmsdB > loudest) loudest = rmsdB
                         if (rmsdB < quietest) quietest = rmsdB
+                        if (PhraseEnd.voiced(rmsdB, quietest, loudest)) {
+                            if (lastLevel != 0L) voicedMs += (lastSign - lastLevel).coerceAtMost(LEVEL_GAP_MS)
+                            lastVoiced = lastSign
+                        }
+                        lastLevel = lastSign
                         if (ready == 0L) {
                             ready = lastSign
                             onReady()
@@ -227,9 +254,10 @@ class VoiceInput(
                         ?.let { intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(it)) }
                 }
                 if (onSegment == null) {
-                    // Recognizers are free to ignore these, and many do; the unchanged-words timer above does not depend on them.
-                    intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS)
-                        .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS)
+                    // Recognizers are free to ignore these. One that honours them must not end a phrase sooner than the pause the user chose.
+                    val silence = maxOf(SILENCE_MS, settle)
+                    intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silence)
+                        .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silence)
                 }
                 if (onSegment != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
@@ -319,6 +347,8 @@ class VoiceInput(
         const val ALTERNATIVES = 5
         const val MAX_HINTS = 100
         const val FINAL_WAIT_MS = 500L
+        const val MISSED_AFTER_MS = 1000L
+        const val LEVEL_GAP_MS = 200L
         const val LANGUAGES_WITHIN_MS = 4000L
         const val SEGMENT_SILENCE_MS = 1200L
         const val SILENCE_MS = 600L
