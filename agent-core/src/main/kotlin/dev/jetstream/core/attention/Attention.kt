@@ -158,7 +158,7 @@ class Attention(
         }
         // "Yes" and "go on" mean something only when JetStream has just asked.
         if (Triage.local(said) != null && !justAsked()) return Hearing.Ignore
-        val clear = addressed || isPlainCommand(said) || DeviceRequest.isOne(said, appNames())
+        val clear = addressed || isPlainCommand(said)
         if (clear) return if (voice() == VoiceMatch.DIFFERENT) Hearing.Offer(said) else Hearing.Start(said)
         if (sorter() != null) judging(said)
         val verdict = sort()

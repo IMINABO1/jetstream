@@ -27,7 +27,6 @@ Idle speech starts a task with no model call in these cases:
 - The name was said alone. JetStream shows "Yes?" and takes the next sentence within 8 seconds.
 - You tapped the microphone. The next sentence within 10 seconds is for JetStream.
 - The whole sentence is a plain command that JetStream can run on the device, such as "turn on dark mode", or "open" and the name of an installed app.
-- The sentence is an order that names a part of the device or an installed app and nothing that points elsewhere, however politely it is put: "can you open the sound settings", "take me to the battery page", "could you turn on the wifi". A word such as "your", "you", "when" or "later" hands it to the model instead, so "open the settings on yours" and "turn off the wifi when you leave" start nothing by themselves.
 
 The name without "hey" is not enough for a longer sentence, because "JetStream opened the wrong app again" is said about it. The model decides that one.
 
@@ -35,7 +34,7 @@ Everything else goes to the small model chosen under **Tell side talk from instr
 
 During a task, the model gets the task, its plan and the current status line, and nothing more. Its prompt was measured with that, so the figures in [performance.md](performance.md) still describe it.
 
-When the model takes longer than 1.5 seconds during a task, or 2.5 seconds while idle, or fails or has no key, the answer is "in doubt", and the table above applies. With sorting turned off, the same holds for idle speech and for questions, and every sentence during a task counts as a correction.
+When the model takes longer than 1.5 seconds, fails or has no key, the answer is "in doubt", and the table above applies. With sorting turned off, the same holds for idle speech and for questions, and every sentence during a task counts as a correction.
 
 With the GPT-Live voice engine, OpenAI's model has already decided that a sentence is a request, so between tasks JetStream acts on it without asking again. During a task it is still sorted, to tell a correction from an addition. It can never allow a delete.
 

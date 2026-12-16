@@ -43,15 +43,7 @@ fun interface UtteranceJudge {
  * slow or broken the answer is [SpeechKind.UNSURE], and what to do about that is decided in
  * [dev.jetstream.core.attention.Attention], because it depends on what JetStream is in the middle of.
  */
-class Triage(
-    private val judge: UtteranceJudge?,
-    private val timeoutMs: Long = 1500,
-    /**
-     * While idle a slow judge costs little, because the model is already being asked what to do, and giving up on it
-     * costs the user a tap on "Was that for me?".
-     */
-    private val idleTimeoutMs: Long = 2500,
-) {
+class Triage(private val judge: UtteranceJudge?, private val timeoutMs: Long = 1500) {
 
     suspend fun classify(utterance: String, scene: Scene): Verdict {
         // "Yes" is a murmur only during a task: at any other time it may answer something.
@@ -60,7 +52,7 @@ class Triage(
         val started = System.nanoTime()
         fun ms() = (System.nanoTime() - started) / 1_000_000
         val verdict = try {
-            within(if (scene.moment == Moment.Idle) idleTimeoutMs else timeoutMs) { judge.judge(utterance, scene) }
+            within(timeoutMs) { judge.judge(utterance, scene) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -191,11 +183,7 @@ REQUEST: the user is telling or asking JetStream to do or find out something now
 IGNORE: anything else. Talk with another person, even about phones, apps, settings or JetStream itself. Thinking aloud, a wish, a plan or a habit that orders nothing now. Telling what someone said. An order to a person, a child or a pet. Narration, dialogue, advertising or instructions from a television, a video or a call. A fragment with no clear instruction.
 UNSURE: it could well be a request to JetStream and could as well be meant for someone else.
 
-Naming something a phone can do is not enough: "I should really turn on dark mode at some point" is IGNORE, "turn on dark mode" is REQUEST. A sentence that calls JetStream by name and then tells or asks it something is REQUEST, and one that tells someone about JetStream is IGNORE. The name may be misspelt, as in "jet stream". The longer ago JetStream was last used, the less likely a follow-up is.
-
-Whom the sentence is for decides it, not how it is worded. An order or a question that an assistant on this device can carry out, about the device itself (what is on its screen, with words like tap, type, swipe, zoom or scroll, and its apps, settings, volume, brightness, alarms, timers, battery, storage, notifications) or through it (a message, a call, music, a search, the weather, directions, a reminder), is REQUEST when nothing in it points to another listener. Words that only fit a touchscreen ("tap the first result", "swipe left", "zoom out a little", "select the second one on the screen", "type hello in the search box") are REQUEST unless they name someone else's device or thing ("on yours", "swipe your card"). All of this holds however politely it is put ("can you", "could you", "would you", "I want you to", "I'd like to", "let's", "please") and however short it is: "would you turn the volume up", "could you set a timer for five minutes please", "can you play the next song", "I want you to send Tunde a message saying I'm outside", "take a screenshot", "go back", "volume up", "next page", "turn off the alarm", "which apps are open", "what app is this" are all REQUEST. A sentence is for someone else, and so IGNORE and not UNSURE, when it is about a thing in the room that only a person can handle ("could you open the window", "close the door please", "turn it down, the baby is sleeping"), when it points to the listener's own things or doings ("just open the app on your phone", "turn the light off when you leave", "did you set an alarm for tomorrow", "can you send me the photos from yesterday", "show me what you bought"), when it reports, plans or complains without ordering anything ("I need to charge this thing soon"), when it is a half sentence, and when it is instructions or announcements from a video ("first, open the camera app and point it at the code", "please turn off your mobile phones").
-
-A wrong REQUEST makes the phone act on a private conversation, and UNSURE shows a button that the user has to tap, so keep UNSURE for a sentence that truly fits both, such as "turn it up a bit", "can you open that for me", a question that a person in the room could answer as well ("what time does the bank open", "could you check the time"), or passing something on to a named person with no word for how, since "tell Ada the food is ready" is said to people far more often than "text Ada that the food is ready".
+Naming something a phone can do is not enough: "I should really turn on dark mode at some point" is IGNORE, "turn on dark mode" is REQUEST. A sentence that calls JetStream by name and then tells or asks it something is REQUEST, and one that tells someone about JetStream is IGNORE. The name may be misspelt, as in "jet stream". The longer ago JetStream was last used, the less likely a follow-up is. A wrong REQUEST makes the phone act on a private conversation, and UNSURE only shows a button, so between those two answer UNSURE.
 
 The utterance comes from a speech recognizer, which mishears names, app names and short words, splits words in the wrong place and writes a word that sounds alike. On the second line write the utterance as it was most likely said, and label that. You may be told the installed apps, the names of people and chats on screen or used before, and other readings the recognizer offered. A name or app that is only close in sound to one of those ("a path rest" for "Epaphras", "spot if I" for "Spotify") becomes that one, and a reading among the others that makes sense where the first does not may be taken. Never put in a name or app that is in none of those and was not in the utterance, and never change words that already make sense: "she has epilepsy" and "what's up with you" stay as they are. When nothing needs changing, repeat the utterance as it is."""
 

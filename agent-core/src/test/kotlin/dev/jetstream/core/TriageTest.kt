@@ -105,16 +105,6 @@ class TriageTest {
     }
 
     @Test
-    fun `while idle the judge is given longer, and still not for ever`() = runTest {
-        val twoSeconds = UtteranceJudge { _, _ -> delay(2000); Verdict(SpeechKind.REQUEST) }
-        val idle = Scene(Moment.Idle)
-        assertEquals(SpeechKind.REQUEST, Triage(twoSeconds).classify("could you set a timer", idle).kind)
-        assertEquals("judge timed out", Triage(twoSeconds).classify("make it ten", state).source)
-        val threeSeconds = UtteranceJudge { _, _ -> delay(3000); Verdict(SpeechKind.REQUEST) }
-        assertEquals(SpeechKind.UNSURE, Triage(threeSeconds).classify("could you set a timer", idle).kind)
-    }
-
-    @Test
     fun `a judge that is missing, slow or broken never drops or interrupts`() = runTest {
         assertEquals(SpeechKind.UNSURE, Triage(null).classify("make it ten", state).kind)
         val slow = UtteranceJudge { _, _ -> delay(5000); Verdict(SpeechKind.IGNORE) }

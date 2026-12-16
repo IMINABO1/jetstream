@@ -71,14 +71,14 @@ class AttentionTest {
 
     @Test
     fun `whoever would act is told before the judge answers, and only about idle sentences that go to the judge`() = runTest {
-        val judge = Judge("find me a cheap flight to Accra" to SpeechKind.REQUEST, "did you feed the dog" to SpeechKind.IGNORE, "skip that" to SpeechKind.CORRECTION, takesMs = 500)
+        val judge = Judge("show me the battery page" to SpeechKind.REQUEST, "did you feed the dog" to SpeechKind.IGNORE, "skip that" to SpeechKind.CORRECTION, takesMs = 500)
         val told = mutableListOf<Pair<String, Long>>()
         val attention = Attention({ Triage(judge) }, { listOf("Clock") }, { currentTime }, judging = { told += it to currentTime })
 
-        assertEquals(Hearing.Start("find me a cheap flight to Accra"), attention.hear("find me a cheap flight to Accra", Moment.Idle))
+        assertEquals(Hearing.Start("show me the battery page"), attention.hear("show me the battery page", Moment.Idle))
         assertEquals(Hearing.Ignore, attention.hear("did you feed the dog", Moment.Idle))
         // Told at the moment the judge is asked, not when it answers half a second later.
-        assertEquals(listOf("find me a cheap flight to Accra" to 0L, "did you feed the dog" to 500L), told)
+        assertEquals(listOf("show me the battery page" to 0L, "did you feed the dog" to 500L), told)
 
         attention.hear("turn on dark mode", Moment.Idle)
         attention.hear("Hey JetStream, what's the weather", Moment.Idle)
@@ -86,7 +86,7 @@ class AttentionTest {
         assertEquals(2, told.size)
 
         val unsorted = mutableListOf<String>()
-        Attention({ null }, clock = { currentTime }, judging = { unsorted += it }).hear("find me a cheap flight to Accra", Moment.Idle)
+        Attention({ null }, clock = { currentTime }, judging = { unsorted += it }).hear("show me the battery page", Moment.Idle)
         assertEquals(emptyList(), unsorted)
     }
 
@@ -241,7 +241,7 @@ class AttentionTest {
     @Test
     fun `the limits hold when the judge or the voice check cannot be interrupted`() = runBlocking {
         val stuckJudge = UtteranceJudge { _, _ -> withContext(Dispatchers.IO) { Thread.sleep(3_000) }; Verdict(SpeechKind.REQUEST) }
-        val attention = Attention({ Triage(stuckJudge, idleTimeoutMs = 200) })
+        val attention = Attention({ Triage(stuckJudge, timeoutMs = 200) })
         val stuckVoice: suspend () -> VoiceMatch = { withContext(Dispatchers.Default) { Thread.sleep(3_000) }; VoiceMatch.DIFFERENT }
         val took = measureTimeMillis {
             assertEquals(Hearing.Offer("find me a plumber"), attention.hear(Utterance("find me a plumber", voice = stuckVoice)) { Moment.Idle })

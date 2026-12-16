@@ -54,19 +54,6 @@ class TriageSetTest {
         }
     }
 
-    /** Also lists those sentences in `build/idle-started.txt`, which `scripts/triage_eval.py --started` reads to score what is left for a model. */
-    @Test
-    fun `many plain requests heard while idle start without a model`() = runTest {
-        val device = apps + listOf("Chrome", "Clock", "Camera", "Calculator")
-        val requests = rows.filter { it.moment == Moment.Idle && it.recent.isEmpty() && it.expect == setOf(SpeechKind.REQUEST) }
-        val started = requests.filter { row ->
-            Attention({ Triage(null) }, { device }).hear(Utterance(row.said)) { row.moment } is Hearing.Start
-        }
-        File("build").mkdirs()
-        File("build/idle-started.txt").writeText(started.joinToString("\n") { it.said })
-        assertTrue(started.size * 4 > requests.size, "${started.size} of ${requests.size}")
-    }
-
     @Test
     fun `with a judge that is always right, what is meant for JetStream is done and side talk is not`() = runTest {
         for (row in rows.filter { it.expect.size == 1 }) {
