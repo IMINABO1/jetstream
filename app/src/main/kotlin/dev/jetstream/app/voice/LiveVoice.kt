@@ -138,7 +138,10 @@ class LiveVoice(
                 val injected = feed.poll()
                 when {
                     injected != null -> live?.audio(injected)
-                    read > 0 -> live?.audio(buffer, read)
+                    read > 0 -> {
+                        MicLevel.pcm(buffer, read)
+                        live?.audio(buffer, read)
+                    }
                 }
             }
         } finally {

@@ -16,6 +16,7 @@ import dev.jetstream.app.voice.OpenAiEars
 import dev.jetstream.app.voice.VoiceIdentity
 import dev.jetstream.app.voice.VoiceInput
 import dev.jetstream.app.voice.VoiceOutput
+import dev.jetstream.core.agent.ActionCaption
 import dev.jetstream.core.agent.AgentEvent
 import dev.jetstream.core.agent.AgentLoop
 import dev.jetstream.core.agent.AgentOutcome
@@ -109,6 +110,8 @@ data class RuntimeState(
     val micLive: Boolean = false,
     /** Something heard that may have been meant for JetStream, shown until the user taps to accept or it goes away. */
     val offer: String? = null,
+    /** A few words on the tool now running, which the overlay may show even with text hidden. */
+    val action: String? = null,
 ) {
     val busy: Boolean get() = phase == Phase.THINKING || phase == Phase.ACTING || phase == Phase.ASKING
 
@@ -119,7 +122,7 @@ data class RuntimeState(
             alert != null -> alert
             paused -> "Paused"
             remote -> "PC in control"
-            busy -> "Working"
+            busy -> action ?: if (phase == Phase.THINKING) "Thinking" else "Working"
             voiced -> "Hearing you"
             answer != null -> answer
             phase == Phase.LISTENING && !micLive -> "Starting mic"
@@ -231,7 +234,7 @@ class AgentRuntime(
         scope.launch {
             state.collect { s ->
                 JetStreamAccessibilityService.connected.value?.overlay
-                    ?.render(s.pillText, s.busy, s.phase == Phase.LISTENING || s.hearing, s.confirming != null, if (s.showText) s.plan else emptyList(), s.offer)
+                    ?.render(s)
             }
         }
         scope.launch {
@@ -345,7 +348,7 @@ class AgentRuntime(
         scripted = false
         task = scope.launch {
             val started = SystemClock.elapsedRealtime()
-            mutableState.update { it.copy(phase = Phase.ACTING, status = "On it", plan = emptyList(), paused = false) }
+            mutableState.update { it.copy(phase = Phase.ACTING, status = "On it", plan = emptyList(), paused = false, action = null) }
             val done = try {
                 LocalCommands(device, current.safetyPolicy(), current.riskGate { unsureHearing }, ::confirm).run(message)
             } catch (e: CancellationException) {
@@ -583,7 +586,7 @@ class AgentRuntime(
             is Hearing.Start -> {
                 dismissOffer()
                 append(Speaker.USER, hearing.request)
-                mutableState.update { it.copy(phase = Phase.THINKING, status = "On it") }
+                mutableState.update { it.copy(phase = Phase.THINKING, status = "On it", action = null) }
                 begin(hearing.request, spoken = true)
             }
             is Hearing.Offer -> offer(hearing.text)
@@ -980,7 +983,7 @@ class AgentRuntime(
             taskRepeated = null
             taskStartedAt = SystemClock.elapsedRealtime()
             running = agent
-            mutableState.update { it.copy(plan = emptyList(), paused = false, alert = null, answer = null, voiced = false) }
+            mutableState.update { it.copy(plan = emptyList(), paused = false, alert = null, answer = null, voiced = false, action = null) }
             try {
                 outcome = agent.run(request)
                 running = null
@@ -1049,7 +1052,7 @@ class AgentRuntime(
                 toolStartedAt = SystemClock.elapsedRealtime()
                 heardAt.takeIf { it != 0L }?.let { Log.i(TAG, "voice: final transcript to first action ${toolStartedAt - it} ms") }
                 heardAt = 0
-                mutableState.update { it.copy(phase = Phase.ACTING, status = describe(event.call)) }
+                mutableState.update { it.copy(phase = Phase.ACTING, status = describe(event.call), action = ActionCaption.of(event.call) ?: it.action) }
                 if (event.call.name == ToolCatalog.ASK_USER_TO_TAP) {
                     val ask = "Please tap ${event.call.input["label"] ?: "it"} for me. It doesn't take taps from assistants."
                     append(Speaker.ASSISTANT, ask, essential = true)

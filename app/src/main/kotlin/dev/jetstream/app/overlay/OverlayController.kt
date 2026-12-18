@@ -11,19 +11,20 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import dev.jetstream.app.R
-import dev.jetstream.core.agent.PlanItem
+import dev.jetstream.app.agent.Phase
+import dev.jetstream.app.agent.RuntimeState
 import dev.jetstream.core.gesture.Bounds
 import dev.jetstream.core.gesture.Gesture
+import dev.jetstream.core.gesture.Point
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
 /**
- * The floating pill (mic, status line, STOP), under it what may have been meant for JetStream and the plan checklist, and the full-screen touch-ripple layer. Both are
- * accessibility overlays, so they need no extra permission and disappear with the service.
+ * The orb with its caption, the rows that ask the user something, the plan checklist, and the full-screen contrail
+ * layer. All are accessibility overlays, so they need no extra permission and disappear with the service.
  */
 class OverlayController(
     private val service: AccessibilityService,
@@ -36,73 +37,79 @@ class OverlayController(
     private val density = service.resources.displayMetrics.density
     private fun dp(value: Int) = (value * density).toInt()
 
-    private val ripple = RippleView(service)
-    private val status = TextView(service).apply {
-        setTextColor(0xFFE2E8F0.toInt())
-        textSize = 14f
-        maxLines = 2
-        ellipsize = TextUtils.TruncateAt.END
-        maxWidth = dp(260)
-        minWidth = dp(96)
-        setPadding(dp(12), 0, dp(12), 0)
-        text = IDLE_TEXT
-    }
-    private val mic = ImageButton(service).apply {
-        setImageResource(R.drawable.ic_mic)
+    private val orb = OrbView(service).apply {
         contentDescription = "Talk to JetStream"
-        background = circle(MIC_IDLE)
+        isClickable = true
         setOnClickListener { onMic() }
     }
-    private val stop = TextView(service).apply {
-        text = "STOP"
+    private val contrail = ContrailView(service) { orb.centerOnScreen() }
+
+    private val captionText = TextView(service).apply {
+        setTextColor(TEXT)
+        textSize = 14f
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        maxWidth = dp(260)
+    }
+    private val stop = ImageView(service).apply {
         contentDescription = "Stop JetStream"
-        setTextColor(0xFFFFFFFF.toInt())
-        textSize = 18f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
+        scaleType = ImageView.ScaleType.CENTER
+        setImageDrawable(GradientDrawable().apply {
+            cornerRadius = dp(3).toFloat()
+            setColor(0xFFFFFFFF.toInt())
+            setSize(dp(12), dp(12))
+        })
         background = GradientDrawable().apply {
-            cornerRadius = dp(28).toFloat()
-            setColor(0xFFDC2626.toInt())
+            shape = GradientDrawable.OVAL
+            setColor(STOP_RED)
         }
-        setPadding(dp(22), 0, dp(22), 0)
         visibility = View.GONE
         setOnClickListener { onStop() }
     }
     private val deny = choice("Deny", 0xFF475569.toInt()) { onConfirm(false) }
     private val allow = choice("Allow", 0xFF16A34A.toInt()) { onConfirm(true) }
-    private val pill = LinearLayout(service).apply {
+    private val choices = LinearLayout(service).apply {
+        orientation = LinearLayout.HORIZONTAL
+        visibility = View.GONE
+        addView(deny, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
+        addView(allow, LinearLayout.LayoutParams(0, dp(48), 1f))
+    }
+    private val caption = LinearLayout(service).apply {
+        orientation = LinearLayout.VERTICAL
+        background = card(dp(22))
+        setPadding(dp(14), dp(6), dp(6), dp(6))
+        elevation = dp(4).toFloat()
+        visibility = View.GONE
+        val line = LinearLayout(service).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(32)
+            addView(captionText, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
+            addView(stop, LinearLayout.LayoutParams(dp(36), dp(36)))
+        }
+        addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addView(choices, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+    }
+    private val head = LinearLayout(service).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = GradientDrawable().apply {
-            cornerRadius = dp(36).toFloat()
-            setColor(0xF20B1220.toInt())
-            setStroke(dp(1), 0xFF334155.toInt())
-        }
-        setPadding(dp(8), dp(8), dp(8), dp(8))
-        elevation = dp(6).toFloat()
-        addView(mic, LinearLayout.LayoutParams(dp(48), dp(48)))
-        addView(status, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        addView(stop, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(56)))
-        addView(deny, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(56)).apply { marginEnd = dp(8) })
-        addView(allow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(56)))
+        addView(orb, LinearLayout.LayoutParams(dp(ORB_DP), dp(ORB_DP)))
+        addView(caption, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = -dp(8) })
     }
 
     private val plan = TextView(service).apply {
-        setTextColor(0xFFE2E8F0.toInt())
-        textSize = 16f
+        setTextColor(TEXT)
+        textSize = 15f
         setLineSpacing(dp(3).toFloat(), 1f)
-        background = GradientDrawable().apply {
-            cornerRadius = dp(18).toFloat()
-            setColor(0xF20B1220.toInt())
-            setStroke(dp(1), 0xFF334155.toInt())
-        }
+        background = card(dp(18))
         setPadding(dp(16), dp(10), dp(16), dp(10))
         maxWidth = dp(360)
         visibility = View.GONE
     }
     private val offered = TextView(service).apply {
-        setTextColor(0xFFE2E8F0.toInt())
-        textSize = 16f
+        setTextColor(TEXT)
+        textSize = 15f
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
         maxWidth = dp(260)
@@ -112,54 +119,57 @@ class OverlayController(
     private val offer = LinearLayout(service).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = GradientDrawable().apply {
-            cornerRadius = dp(28).toFloat()
-            setColor(0xF20B1220.toInt())
-            setStroke(dp(1), 0xFF334155.toInt())
-        }
+        background = card(dp(28))
         setPadding(dp(16), dp(8), dp(8), dp(8))
         visibility = View.GONE
         val words = LinearLayout(service).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(service).apply {
                 text = "Was that for me?"
-                setTextColor(0xFF94A3B8.toInt())
+                setTextColor(MUTED)
                 textSize = 12f
             })
             addView(offered)
         }
         addView(words, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(16) })
-        val no = choice("No", 0xFF475569.toInt(), "No, ignore it", View.VISIBLE) { onOffer(false) }
+        val no = choice("No", 0xFF475569.toInt(), "No, ignore it") { onOffer(false) }
         addView(no, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)).apply { marginEnd = dp(8) })
-        val yes = choice("Yes", MIC_IDLE, "Yes, do it", View.VISIBLE) { onOffer(true) }
+        val yes = choice("Yes", 0xFF2563EB.toInt(), "Yes, do it") { onOffer(true) }
         addView(yes, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)))
     }
     private val panel = LinearLayout(service).apply {
         orientation = LinearLayout.VERTICAL
-        addView(pill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addView(head, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        val under = dp(ORB_DP - 8)
         addView(
             offer,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(4)
+                marginStart = under
+            },
         )
         addView(
             plan,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(6)
+                marginStart = under
+            },
         )
     }
 
-    private val pillParams = WindowManager.LayoutParams(
+    private val panelParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        PILL_FLAGS,
+        PANEL_FLAGS,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
-        x = dp(16)
-        y = dp(96)
+        x = dp(12)
+        y = dp(88)
     }
 
-    private val rippleParams = WindowManager.LayoutParams(
+    private val contrailParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -173,60 +183,105 @@ class OverlayController(
     }
 
     private var attached = false
+    private var handOff: String? = null
+    private var last: RuntimeState? = null
 
     fun attach() {
         if (attached) return
         installDrag()
-        windowManager.addView(ripple, rippleParams)
-        windowManager.addView(panel, pillParams)
+        windowManager.addView(contrail, contrailParams)
+        windowManager.addView(panel, panelParams)
         attached = true
     }
 
     fun detach() {
         if (!attached) return
         windowManager.removeView(panel)
-        windowManager.removeView(ripple)
+        windowManager.removeView(contrail)
         attached = false
     }
 
-    /** While [confirming], Allow and Deny take the place of the mic and STOP so neither is hit by mistake. */
-    fun render(text: String, busy: Boolean, listening: Boolean, confirming: Boolean, steps: List<PlanItem>, offer: String?) {
-        status.text = text.ifBlank { IDLE_TEXT }
+    /** While a confirmation waits, Allow and Deny take the place of STOP and the orb takes no taps, so neither is hit by mistake. */
+    fun render(s: RuntimeState) {
+        last = s
+        val confirming = s.confirming != null
+        val listening = s.phase == Phase.LISTENING || s.hearing
+        orb.mode = when {
+            confirming || s.phase == Phase.ASKING || s.offer != null || handOff != null -> OrbView.Mode.ASKING
+            s.alert != null && !s.busy -> OrbView.Mode.ALERT
+            s.paused -> OrbView.Mode.PAUSED
+            s.phase == Phase.THINKING -> OrbView.Mode.THINKING
+            s.busy || s.remote -> OrbView.Mode.ACTING
+            listening -> OrbView.Mode.LISTENING
+            else -> OrbView.Mode.IDLE
+        }
+        orb.isClickable = !confirming
+        orb.contentDescription = if (listening && !s.busy) "Stop listening" else "Talk to JetStream"
+
+        val text = if (confirming) s.pillText else handOff ?: s.pillText
+        val asking = confirming || s.phase == Phase.ASKING || handOff != null
+        captionText.maxLines = if (asking || s.answer != null || s.alert != null) 4 else 1
+        captionText.text = text
+        stop.visibility = if (s.busy && !confirming) View.VISIBLE else View.GONE
+        choices.visibility = if (confirming) View.VISIBLE else View.GONE
+        showCaption(text.isNotBlank() || confirming || stop.visibility == View.VISIBLE)
+
+        val steps = if (s.showText) s.plan else emptyList()
         plan.text = steps.joinToString("\n")
-        offer?.let { offered.text = it }
-        this.offer.visibility = if (offer == null) View.GONE else View.VISIBLE
         plan.visibility = if (steps.isEmpty()) View.GONE else View.VISIBLE
-        stop.visibility = if (busy && !confirming) View.VISIBLE else View.GONE
-        mic.visibility = if (confirming) View.GONE else View.VISIBLE
-        deny.visibility = if (confirming) View.VISIBLE else View.GONE
-        allow.visibility = if (confirming) View.VISIBLE else View.GONE
-        mic.background = circle(if (listening) MIC_LISTENING else MIC_IDLE)
+        s.offer?.let { offered.text = it }
+        offer.visibility = if (s.offer == null) View.GONE else View.VISIBLE
     }
 
-    fun showTouches(gesture: Gesture) = ripple.show(gesture)
+    fun showTouches(gesture: Gesture) = contrail.show(gesture)
+
+    /** A press made through the accessibility tree rather than a gesture still deserves a mark where it landed. */
+    fun showPress(at: Point) = contrail.press(at)
 
     /** Rings the place the user is asked to tap, until called with null. It takes no touches itself. */
-    fun showSpot(spot: Bounds?) = ripple.spot(spot)
-
-    /** While the agent's finger is down the pill must not swallow the touch. */
-    fun setPassThrough(enabled: Boolean) {
-        if (!attached) return
-        pillParams.flags = if (enabled) PILL_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else PILL_FLAGS
-        windowManager.updateViewLayout(panel, pillParams)
+    fun showSpot(text: String?, spot: Bounds?) {
+        handOff = text
+        contrail.spot(if (text == null) null else spot)
+        last?.let(::render)
     }
 
-    /** Hides the pill for the duration of [capture] so the model never sees or taps its own controls. */
+    /** While the agent's finger is down the panel must not swallow the touch. */
+    fun setPassThrough(enabled: Boolean) {
+        if (!attached) return
+        panelParams.flags = if (enabled) PANEL_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else PANEL_FLAGS
+        windowManager.updateViewLayout(panel, panelParams)
+    }
+
+    /** The model must never see or tap the overlay, and a contrail in a check screenshot would look like the app reacting. */
     suspend fun <T> hiddenDuring(capture: suspend () -> T): T {
         if (!attached) return capture()
         panel.alpha = 0f
-        delay(HIDE_SETTLE_MS)
+        contrail.alpha = 0f
         try {
+            delay(HIDE_SETTLE_MS)
             return capture()
         } finally {
             panel.alpha = 1f
+            contrail.alpha = 1f
+            orb.invalidate()
+            contrail.invalidate()
         }
     }
 
+    private fun showCaption(show: Boolean) {
+        if (show == (caption.visibility == View.VISIBLE)) return
+        caption.animate().cancel()
+        if (show) {
+            caption.alpha = 0f
+            caption.translationX = -dp(8).toFloat()
+            caption.visibility = View.VISIBLE
+            caption.animate().alpha(1f).translationX(0f).setDuration(CAPTION_IN_MS).start()
+        } else {
+            caption.visibility = View.GONE
+        }
+    }
+
+    /** The orb is the handle: a tap talks, a drag moves the whole panel. */
     @SuppressLint("ClickableViewAccessibility")
     private fun installDrag() {
         val slop = ViewConfiguration.get(service).scaledTouchSlop
@@ -235,13 +290,13 @@ class OverlayController(
         var startX = 0
         var startY = 0
         var dragging = false
-        status.setOnTouchListener { _, event ->
+        orb.setOnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.rawX
                     downY = event.rawY
-                    startX = pillParams.x
-                    startY = pillParams.y
+                    startX = panelParams.x
+                    startY = panelParams.y
                     dragging = false
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -249,49 +304,47 @@ class OverlayController(
                     val dy = event.rawY - downY
                     if (dragging || abs(dx) > slop || abs(dy) > slop) {
                         dragging = true
-                        pillParams.x = (startX + dx).toInt().coerceAtLeast(0)
-                        pillParams.y = (startY + dy).toInt().coerceAtLeast(0)
-                        windowManager.updateViewLayout(panel, pillParams)
+                        panelParams.x = (startX + dx).toInt().coerceAtLeast(0)
+                        panelParams.y = (startY + dy).toInt().coerceAtLeast(0)
+                        windowManager.updateViewLayout(panel, panelParams)
                     }
                 }
+                MotionEvent.ACTION_UP -> if (!dragging && view.isClickable) view.performClick()
             }
             true
         }
     }
 
-    private fun choice(
-        label: String,
-        color: Int,
-        description: String = "$label this action",
-        shown: Int = View.GONE,
-        onClick: () -> Unit,
-    ) = TextView(service).apply {
-        text = label
-        contentDescription = description
-        setTextColor(0xFFFFFFFF.toInt())
-        textSize = 16f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        background = GradientDrawable().apply {
-            cornerRadius = dp(28).toFloat()
-            setColor(color)
-        }
-        setPadding(dp(18), 0, dp(18), 0)
-        visibility = shown
-        setOnClickListener { onClick() }
+    private fun card(radius: Int) = GradientDrawable().apply {
+        cornerRadius = radius.toFloat()
+        setColor(0xE60B1220.toInt())
+        setStroke(dp(1), 0x40A78BFA)
     }
 
-    private fun circle(color: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(color)
-    }
+    private fun choice(label: String, color: Int, description: String = "$label this action", onClick: () -> Unit) =
+        TextView(service).apply {
+            text = label
+            contentDescription = description
+            setTextColor(0xFFFFFFFF.toInt())
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(color)
+            }
+            setPadding(dp(18), 0, dp(18), 0)
+            setOnClickListener { onClick() }
+        }
 
     private companion object {
-        const val IDLE_TEXT = "Tap the mic and ask"
-        const val MIC_IDLE = 0xFF2563EB.toInt()
-        const val MIC_LISTENING = 0xFF16A34A.toInt()
+        const val ORB_DP = 64
+        const val TEXT = 0xFFE2E8F0.toInt()
+        const val MUTED = 0xFF94A3B8.toInt()
+        const val STOP_RED = 0xFFDC2626.toInt()
         const val HIDE_SETTLE_MS = 80L
-        const val PILL_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        const val CAPTION_IN_MS = 160L
+        const val PANEL_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
     }
 }

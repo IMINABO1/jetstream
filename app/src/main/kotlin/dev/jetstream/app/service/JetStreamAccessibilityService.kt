@@ -89,6 +89,7 @@ class JetStreamAccessibilityService : AccessibilityService(), DeviceController {
     override fun screenChanges(): Long = changes
 
     override suspend fun actAt(at: Point, action: NodeAction): Boolean = withContext(Dispatchers.Default) {
+        withContext(Dispatchers.Main) { overlay.showPress(at) }
         val done = tree.act(at.x.toInt(), at.y.toInt(), action) {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && performGlobalAction(GLOBAL_ACTION_DPAD_CENTER)
         }
@@ -98,7 +99,7 @@ class JetStreamAccessibilityService : AccessibilityService(), DeviceController {
 
     override suspend fun showHandOff(text: String?, spot: Bounds?) = withContext(Dispatchers.Main) {
         Log.i(TAG, if (text == null) "hand-off: over" else "hand-off: asking the user to tap${spot?.let { " at ${it.centerX.toInt()},${it.centerY.toInt()}" } ?: ""}")
-        overlay.showSpot(if (text == null) null else spot)
+        overlay.showSpot(text, spot)
     }
 
     override suspend fun awaitIdle(quietMs: Long, maxMs: Long) {

@@ -119,6 +119,7 @@ class OpenAiEars(
                     if (read <= 0) return@withContext Heard(null, failed = true)
                     buffer.copyOf(read)
                 }
+                MicLevel.pcm(frame)
                 val event = collector.add(frame)
                 if (collector.isOpen && quickLooks()) {
                     if (risen?.isActive != true) collector.takeSurge()?.let { samples ->

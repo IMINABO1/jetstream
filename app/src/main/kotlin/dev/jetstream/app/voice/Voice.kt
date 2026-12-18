@@ -266,6 +266,7 @@ class VoiceInput(
                         onBegin()
                     }
                     override fun onRmsChanged(rmsdB: Float) {
+                        MicLevel.recognizer(rmsdB)
                         lastSign = SystemClock.elapsedRealtime()
                         if (rmsdB > loudest) loudest = rmsdB
                         if (rmsdB < quietest) quietest = rmsdB
