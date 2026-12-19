@@ -70,6 +70,14 @@ class TouchCheck(private val device: DeviceController) {
         return differs ?: (if (before.changes < 0) null else device.screenChanges() > before.changes)
     }
 
+    suspend fun globeMoved(before: ScreenBefore): Boolean? {
+        val picture = before.picture ?: return null
+        delay(1000)
+        if (device.currentPackage() != before.app) return false
+        val now = quietly { device.screenshot(picture.imageSize, JPEG_QUALITY) } ?: return null
+        return quietly { Pictures.globeMoved(device, picture, now) }
+    }
+
     /** A list that cannot be read is taken as changed: nothing is pressed again on a screen that is not known. */
     private suspend fun listChanged(before: ScreenBefore): Boolean =
         device.currentPackage() != before.app || (quietly { ScreenFinder.signature(device.uiTree()) } ?: return true) != before.signature
@@ -115,6 +123,27 @@ object Pictures {
             i += STEP
         }
         return sampled > 0 && changed >= maxOf(MIN_CHANGED, sampled / CHANGED_ONE_IN)
+    }
+
+    suspend fun globeMoved(device: DeviceController, a: Screenshot, b: Screenshot): Boolean? {
+        if (a.imageSize != b.imageSize) return null
+        val width = a.imageSize.width
+        val height = a.imageSize.height
+        val area = PixelArea(width * 45 / 100, height * 20 / 100, width * 45 / 100, height * 60 / 100)
+        val one = device.pixels(a, area) ?: return null
+        val two = device.pixels(b, area) ?: return null
+        return globeMoved(one, two)
+    }
+
+    fun globeMoved(one: IntArray, two: IntArray): Boolean {
+        if (one.size != two.size || one.isEmpty()) return false
+        var sampled = 0
+        var changed = 0
+        for (i in one.indices step 4) {
+            sampled++
+            if (distance(one[i], two[i]) > 30) changed++
+        }
+        return changed * 100 >= sampled * 3
     }
 
     /** True when a few pixels in [area] changed even slightly, as a thin light line does on a canvas. */

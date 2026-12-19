@@ -17,6 +17,7 @@ object ToolCatalog {
     const val DRAG = "drag"
     const val PINCH = "pinch"
     const val MULTI_TOUCH = "multi_touch"
+    const val DRAW_LOGO_PART = "draw_logo_part"
     const val TYPE_TEXT = "type_text"
     const val PRESS_KEY = "press_key"
     const val OPEN_APP = "open_app"
@@ -266,6 +267,19 @@ object ToolCatalog {
                     ),
                 ),
             ),
+        ),
+        ToolSpec(
+            DRAW_LOGO_PART,
+            "Trace one precomputed closed logo outline with the active brush on the drawing canvas. " +
+                "Use the same bounding rectangle for all parts of a logo, then fill inside each shape with the drawing app.",
+            obj(
+                "part" to mapOf("type" to "string", "enum" to LogoPaths.parts),
+                "left" to described(number, "Left edge of the entire logo $PX"),
+                "top" to described(number, "Top edge of the entire logo $PX"),
+                "right" to described(number, "Right edge of the entire logo $PX"),
+                "bottom" to described(number, "Bottom edge of the entire logo $PX"),
+            ),
+            strict = false,
         ),
         ToolSpec(
             TYPE_TEXT,

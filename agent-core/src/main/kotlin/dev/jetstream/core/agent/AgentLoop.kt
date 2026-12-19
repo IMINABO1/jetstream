@@ -45,6 +45,7 @@ sealed interface AgentEvent {
     data class ToolSkipped(val call: ToolCall) : AgentEvent
     /** Tokens one model request used. Refused and cut-off requests are billed too, so they report as well. */
     data class Used(val usage: Usage) : AgentEvent
+    data class AdvisorNote(val role: AdvisorRole, val status: String, val elapsedMs: Long) : AgentEvent
     data class PlanUpdated(val items: List<PlanItem>) : AgentEvent
     /** The reply that was streaming was thrown away because the user spoke; its text must not be kept. */
     data object ReplyDiscarded : AgentEvent
@@ -89,6 +90,7 @@ class AgentLoop(
     riskGate: RiskGate? = null,
     confirm: suspend (RiskyTarget) -> Boolean = { false },
     private val shortcuts: Shortcuts? = null,
+    private val advisors: ParallelAdvisors? = null,
     private val onEvent: (AgentEvent) -> Unit = {},
 ) {
     private val watched = WatchedDevice(device, policy)
@@ -194,6 +196,7 @@ class AgentLoop(
     fun inject(text: String, spoken: Boolean = false, interrupt: Boolean = true) {
         if (text.isBlank()) return
         injected += Said(text.trim(), spoken)
+        advisors?.invalidate()
         if (interrupt) {
             urgent = true
             arrivals.update { it + 1 }
@@ -276,6 +279,7 @@ class AgentLoop(
             stopped = true
             throw e
         } finally {
+            advisors?.stop()
             discardPrepared()
             learner = null
             runJob = null
@@ -306,6 +310,7 @@ class AgentLoop(
                 if (afterUnfinished) l.rule("the run before it did not finish")
             }
         } else null
+        advisors?.start(request)
         val ahead = prepared?.takeIf { it.request == request && repeated == null }?.first?.await()
         discardUnused(ahead)
         ahead?.seen?.let { seen -> following { it.looked(seen) } }
@@ -314,7 +319,9 @@ class AgentLoop(
         usedTools = false
         if (since == null) since = ahead?.mark ?: session.mark()
         asked += told
-        val outcome = loop(ahead?.turn ?: UserTurn(owed.map(::withoutImages), told.map { Part.Text(it) } + observe()), ahead?.reply)
+        val first = ahead?.turn ?: UserTurn(owed.map(::withoutImages), told.map { Part.Text(it) } + observe())
+        advisors?.review(0, lastSeen?.app, first.parts.filter { it is Part.Image || (it is Part.Text && it.passing) }, emptyList(), false)
+        val outcome = loop(first, ahead?.reply)
         if (outcome is AgentOutcome.Completed) condense(outcome.text)
         if (outcome is AgentOutcome.Completed) learner?.let { learn(request, it, outcome.text) }
         if (halfDone != null && halfDone.stopped == null) {
@@ -494,20 +501,33 @@ class AgentLoop(
         var drawingSteps = 0
         var round = 0
         var retriedSlow = false
+        var retriedServer = false
         var resend = false
         while (true) {
             owed = turn.toolResults
             val reply = early ?: run {
                 hold()
-                turn = turn.copy(parts = turn.parts + drainInjected())
+                val corrections = drainInjected()
+                val retained = if (corrections.isEmpty()) turn.parts else turn.parts.filterNot {
+                    it is Part.Text && it.text.startsWith(ParallelAdvisors.PREFIX)
+                }
+                turn = turn.copy(parts = retained + corrections)
+                advisors?.takeReady(lastSeen?.app, steps)?.takeIf { it.isNotEmpty() }?.let {
+                    turn = turn.copy(parts = turn.parts + it)
+                }
                 onEvent(AgentEvent.Thinking(steps + 1))
                 try {
                     sendUnlessInterrupted(turn)
                 } catch (e: ModelException) {
-                    if (e.kind != ModelErrorKind.TIMEOUT || retriedSlow) return AgentOutcome.Failed(e.userMessage)
-                    retriedSlow = true
+                    when {
+                        e.kind == ModelErrorKind.TIMEOUT && !retriedSlow -> {
+                            retriedSlow = true
+                            onEvent(AgentEvent.SlowReply)
+                        }
+                        e.kind == ModelErrorKind.SERVER && !retriedServer -> retriedServer = true
+                        else -> return AgentOutcome.Failed(e.userMessage)
+                    }
                     resend = true
-                    onEvent(AgentEvent.SlowReply)
                     null
                 }
             }
@@ -568,6 +588,16 @@ class AgentLoop(
             device.awaitIdle(config.quietMs, config.settleMs)
             timed(actMs, clock() - actStart - actMs)
             val observation = observe()
+            if (injected.isEmpty()) {
+                advisors?.review(
+                    steps, lastSeen?.app, observation,
+                    did.takeLast(8) + results.filter { it.isError }.flatMap { result ->
+                        result.parts.filterIsInstance<Part.Text>().map { it.text.take(300) }
+                    },
+                    results.any { it.isError } || tapsInVain > 0 ||
+                        did.takeLast(5).count { it == ToolCatalog.WAIT } >= 2,
+                )
+            }
             val last = results.last()
             turn = UserTurn(
                 toolResults = results.dropLast(1) + last.copy(parts = last.parts + observation),
@@ -713,6 +743,7 @@ class AgentLoop(
             val said = injected.poll() ?: break
             learner?.rule("the user said more while it ran")
             asked += said.text
+            advisors?.revise(said.text)
             add(Part.Text((if (said.spoken) SPOKEN_PREFIX else TYPED_PREFIX) + said.text))
         }
     }
@@ -730,7 +761,7 @@ class AgentLoop(
             ToolCatalog.SET_ALARM, ToolCatalog.PRESS_KEY, ToolCatalog.SET_SYSTEM, ToolCatalog.MEDIA_KEY, ToolCatalog.SET_CLIPBOARD,
             ToolCatalog.WAIT, ToolCatalog.UPDATE_PLAN,
         )
-        private val STROKES = setOf(ToolCatalog.MULTI_TOUCH, ToolCatalog.DRAG)
+        private val STROKES = setOf(ToolCatalog.MULTI_TOUCH, ToolCatalog.DRAG, ToolCatalog.DRAW_LOGO_PART)
         private const val MAX_UNHEARD = 5
         private const val SPOKE = "the user spoke"
         const val REPEATED = "Done, the same way as last time."

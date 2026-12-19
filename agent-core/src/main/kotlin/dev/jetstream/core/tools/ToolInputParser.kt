@@ -49,6 +49,16 @@ class ToolInputParser(private val image: Size) {
                 input.distance("end_distance"),
             )
             ToolCatalog.MULTI_TOUCH -> AgentAction.MultiTouch(strokes(input.list("strokes", 1, Gesture.MAX_STROKES)))
+            ToolCatalog.DRAW_LOGO_PART -> {
+                val part = input.string("part", 32)
+                val topLeft = input.point("left", "top")
+                val bottomRight = input.point("right", "bottom")
+                if (topLeft.x >= bottomRight.x || topLeft.y >= bottomRight.y) {
+                    throw InvalidInput("logo bounds must have a positive width and height")
+                }
+                LogoPaths.outline(part, topLeft, bottomRight)
+                    ?: throw InvalidInput("part must be one of " + LogoPaths.parts.joinToString())
+            }
             ToolCatalog.TYPE_TEXT -> AgentAction.TypeText(
                 input.string("text", MAX_TEXT, allowEmpty = true),
                 input.boolean("replace"),

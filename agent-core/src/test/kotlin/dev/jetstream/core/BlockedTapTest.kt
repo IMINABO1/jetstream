@@ -292,6 +292,16 @@ class BlockedTapTest {
     }
 
     @Test
+    fun `map movement ignores a small visual update but accepts a global change`() {
+        val map = IntArray(10000) { 0xFFAAAAAA.toInt() }
+        val smallChange = map.copyOf().apply { fill(0xFFFFFFFF.toInt(), 0, 12) }
+        val moved = map.copyOf().apply { fill(0xFF333333.toInt(), 0, 2000) }
+        assertFalse(Pictures.globeMoved(map, smallChange))
+        assertFalse(Pictures.globeMoved(map, map.copyOf()))
+        assertTrue(Pictures.globeMoved(map, moved))
+    }
+
+    @Test
     fun `two captures of the same screen are the same picture, and one changed word is not`() {
         val screen = IntArray(200_000) { -1 }
         assertFalse(Pictures.differ(screen, screen.copyOf()))

@@ -83,6 +83,7 @@ class SelfTestReceiver : BroadcastReceiver() {
                 voiceEngine = intent.getStringExtra("voice")?.let { n -> dev.jetstream.app.settings.VoiceEngine.entries.firstOrNull { it.name.equals(n, true) } } ?: s.voiceEngine,
                 showText = if (intent.hasExtra("show_text")) intent.getBooleanExtra("show_text", false) else s.showText,
                 thinking = if (intent.hasExtra("think")) intent.getBooleanExtra("think", false) else s.thinking,
+                parallelAgents = if (intent.hasExtra("parallel_agents")) intent.getBooleanExtra("parallel_agents", false) else s.parallelAgents,
             )
         }
     }
@@ -156,6 +157,12 @@ class SelfTestReceiver : BroadcastReceiver() {
         if (intent.hasExtra("check_unsure")) {
             val on = intent.getBooleanExtra("check_unsure", false)
             (context.applicationContext as JetStreamApp).settings.update { it.copy(checkUnsure = on) }
+            return
+        }
+        if (intent.hasExtra("parallel_agents") && !intent.hasExtra("say") && !intent.hasExtra("warm")) {
+            val on = intent.getBooleanExtra("parallel_agents", false)
+            (context.applicationContext as JetStreamApp).settings.update { it.copy(parallelAgents = on) }
+            Log.i(TAG, "parallel agents: ${if (on) "enabled" else "disabled"}")
             return
         }
         if (intent.hasExtra("priority_tier")) {

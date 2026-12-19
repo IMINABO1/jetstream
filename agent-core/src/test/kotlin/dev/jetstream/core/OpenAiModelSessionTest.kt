@@ -61,7 +61,7 @@ class OpenAiModelSessionTest {
         assertEquals("gpt-6.1-terra", body["model"].asText())
         assertEquals(false, body["store"].asBoolean())
         assertEquals("none", body["reasoning"]["effort"].asText())
-        assertEquals(28, body["tools"].size())
+        assertEquals(29, body["tools"].size())
         assertEquals("function", body["tools"][0]["type"].asText())
         val content = body["input"][0]["content"]
         assertEquals("input_text", content[0]["type"].asText())

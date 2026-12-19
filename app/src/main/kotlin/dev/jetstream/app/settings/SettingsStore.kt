@@ -2,6 +2,7 @@ package dev.jetstream.app.settings
 
 import android.content.Context
 import android.util.Log
+import dev.jetstream.app.BuildConfig
 import dev.jetstream.core.agent.AgentConfig
 import dev.jetstream.core.agent.Effort
 import dev.jetstream.core.agent.Provider
@@ -100,6 +101,7 @@ data class AppSettings(
     /** Lets an agent on a PC, connected by USB, use the device through JetStream's tools. */
     /** OpenAI only: faster replies at a higher price. */
     val priorityTier: Boolean = false,
+    val parallelAgents: Boolean = false,
     /** Asks the model about an idle sentence while the judge is still deciding whether it was a request. */
     val startWhileJudging: Boolean = true,
     val pcBridge: Boolean = false,
@@ -122,18 +124,21 @@ data class AppSettings(
             Provider.ANTHROPIC -> model
         }
 
+    val parallelAgentExperiment: Boolean
+        get() = BuildConfig.DEBUG && parallelAgents && provider == Provider.OPENAI
+
     fun agentConfig() = AgentConfig(
-        model = activeModel,
+        model = if (parallelAgentExperiment) Provider.OPENAI.defaultModel else activeModel,
         provider = provider,
-        effort = effort,
+        effort = if (parallelAgentExperiment) Effort.LOW else effort,
         fastMode = fastMode,
         screenshotLongEdge = screenshotLongEdge,
         stepCap = stepCap,
         strictApprovals = askBeforePermanent && strictApprovals,
         askBeforeDeleting = askBeforePermanent,
         spokenReplies = speakReplies,
-        quickThinking = !thinking,
-        priorityTier = priorityTier,
+        quickThinking = !thinking && !parallelAgentExperiment,
+        priorityTier = priorityTier || parallelAgentExperiment,
         // With speech sorted, a real correction interrupts by itself, so nothing is held back while someone talks.
         speechHoldMs = if (speechSorting == SpeechSorting.OFF) 4000 else 0,
     )
@@ -206,6 +211,7 @@ class SettingsStore(context: Context) {
             .putBoolean("pcBridge", s.pcBridge)
             .putBoolean("startWhileJudging", s.startWhileJudging)
             .putBoolean("priorityTier", s.priorityTier)
+            .putBoolean("parallelAgents", s.parallelAgents)
             .putString("pcBridgeToken", s.pcBridgeToken)
             .putString("speechSorting", s.speechSorting.name)
             .putBoolean("acknowledge", s.acknowledge)
@@ -245,6 +251,7 @@ class SettingsStore(context: Context) {
             pcBridge = prefs.getBoolean("pcBridge", d.pcBridge),
             startWhileJudging = prefs.getBoolean("startWhileJudging", d.startWhileJudging),
             priorityTier = prefs.getBoolean("priorityTier", d.priorityTier),
+            parallelAgents = prefs.getBoolean("parallelAgents", d.parallelAgents),
             pcBridgeToken = prefs.getString("pcBridgeToken", d.pcBridgeToken)!!,
             speechSorting = runCatching { SpeechSorting.valueOf(prefs.getString("speechSorting", d.speechSorting.name)!!) }.getOrDefault(d.speechSorting),
             acknowledge = prefs.getBoolean("acknowledge", d.acknowledge),

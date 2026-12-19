@@ -21,6 +21,7 @@ import dev.jetstream.app.voice.VoiceOutput
 import dev.jetstream.core.agent.AgentEvent
 import dev.jetstream.core.agent.AgentLoop
 import dev.jetstream.core.agent.AgentOutcome
+import dev.jetstream.core.agent.ParallelAdvisors
 import dev.jetstream.core.agent.PlanItem
 import dev.jetstream.core.agent.PlanStatus
 import dev.jetstream.core.agent.ModelSession
@@ -340,7 +341,7 @@ class AgentRuntime(
 
     private fun loopFor(device: DeviceController, current: AppSettings, key: String): AgentLoop =
         loop?.takeIf { loopSettings == current && loopDevice === device && !it.spoiled }
-            ?: newLoop(device, ModelSessions.create(key, current.agentConfig()), current)
+            ?: newLoop(device, ModelSessions.create(key, current.agentConfig()), current, key)
 
     /**
      * While the judge decides whether an idle sentence was a request, the model is already asked what to do about it,
@@ -1006,10 +1007,14 @@ class AgentRuntime(
         }
     }
 
-    private fun newLoop(device: DeviceController, session: ModelSession, current: AppSettings): AgentLoop =
+    private fun newLoop(device: DeviceController, session: ModelSession, current: AppSettings, key: String): AgentLoop =
         AgentLoop(
             device, session, current.agentConfig(), current.safetyPolicy(), ::askUser, current.riskGate { unsureHearing }, ::confirm,
-            shortcuts.takeIf { current.learnedShortcuts }, ::handle,
+            shortcuts.takeIf { current.learnedShortcuts },
+            advisors = if (current.parallelAgentExperiment) {
+                ParallelAdvisors(scope, OpenAiModelSession.createAdvisor(key, current.agentConfig()), ::handle)
+            } else null,
+            onEvent = ::handle,
         ).also {
             loop = it
             loopSettings = current
@@ -1109,6 +1114,7 @@ class AgentRuntime(
             )
             is AgentEvent.ToolSkipped -> Log.i(TAG, "${event.call.name} -> not run")
             is AgentEvent.Used -> taskUsage += event.usage
+            is AgentEvent.AdvisorNote -> Log.i(TAG, "parallel: ${event.role.name.lowercase()} ${event.status} in ${event.elapsedMs} ms")
             is AgentEvent.PlanUpdated -> showPlan(event.items)
             AgentEvent.ReplyDiscarded -> {
                 Log.i(TAG, "the user spoke while the reply was on its way: reply discarded, turn sent again with what they said")
@@ -1204,7 +1210,7 @@ class AgentRuntime(
         if (usage.isEmpty) return
         val current = settings.settings.value
         val reported = usage.costUsd
-        val cost = (reported ?: Pricing.estimateUsd(current.activeModel, current.fastMode, usage))
+        val cost = (reported ?: Pricing.estimateUsd(current.agentConfig().model, current.fastMode, usage))
             ?.let { if (it < 0.01) ", under 1 cent" else String.format(Locale.US, ", about $%.2f", it) }.orEmpty()
         val basis = when {
             reported != null -> " Cost as reported by ${current.provider.label}."
@@ -1350,6 +1356,7 @@ class AgentRuntime(
         ToolCatalog.DRAG -> "Dragging"
         ToolCatalog.PINCH -> "Pinching"
         ToolCatalog.MULTI_TOUCH -> "Multi-touch gesture"
+        ToolCatalog.DRAW_LOGO_PART -> "Drawing logo"
         ToolCatalog.TYPE_TEXT -> "Typing"
         ToolCatalog.PRESS_KEY -> "Pressing ${call.input["key"] ?: "a key"}"
         ToolCatalog.OPEN_APP -> "Opening ${call.input["name"] ?: "an app"}"

@@ -72,6 +72,22 @@ class ToolsTest {
     }
 
     @Test
+    fun `logo paths fit the requested box and overlap at the closure`() {
+        for (part in listOf("batman_oval", "batman_bat", "superman_shield", "superman_inner", "superman_s")) {
+            val action = assertIs<AgentAction.MultiTouch>(ok(
+                "draw_logo_part", "part" to part, "left" to 100, "top" to 200, "right" to 1100, "bottom" to 700,
+            ))
+            val points = action.strokes.single().points
+            assertTrue(points.all { it.x in 100.0..1100.0 && it.y in 200.0..700.0 })
+            assertTrue(points.size <= ToolInputParser.MAX_POINTS)
+            assertEquals(points.take(2), points.takeLast(2))
+        }
+        assertTrue("positive" in invalid(
+            "draw_logo_part", "part" to "batman_bat", "left" to 200, "top" to 200, "right" to 100, "bottom" to 700,
+        ))
+    }
+
+    @Test
     fun `coordinates outside the screenshot are rejected`() {
         assertTrue("outside" in invalid("tap", "x" to 1345, "y" to 10))
         assertTrue("outside" in invalid("tap", "x" to 10, "y" to -1))
@@ -130,7 +146,7 @@ class ToolsTest {
             assertTrue(schema.keys.none { it in setOf("minimum", "maximum", "minLength", "maxLength", "minItems") }, path)
         }
         ToolCatalog.all.filter { it.strict }.forEach { check(it.name, it.inputSchema) }
-        assertEquals(28, ToolCatalog.names.size)
+        assertEquals(29, ToolCatalog.names.size)
         assertEquals(ToolCatalog.MAX_STRICT_TOOLS, ToolCatalog.all.count { it.strict })
         assertEquals(ToolCatalog.all.size, ToolCatalog.names.size)
     }

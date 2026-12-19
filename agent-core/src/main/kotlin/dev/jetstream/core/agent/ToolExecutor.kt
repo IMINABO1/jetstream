@@ -386,6 +386,17 @@ class ToolExecutor(
         val before = if (checking) check.before(lastLook()) else null
         lastTouched = gesture.strokes.firstOrNull()?.points?.firstOrNull() ?: lastTouched
         if (!device.dispatch(gesture)) return ToolOutcome("The system did not perform the $name.", isError = true)
+        if (before?.app == "com.google.earth" && name in setOf("swipe", "drag", "pinch", "touch") &&
+            gesture.strokes.any { it.points.first() != it.points.last() }) {
+            return when (check.globeMoved(before)) {
+                true -> ToolOutcome("Did the $name; the globe imagery visibly moved.")
+                false -> ToolOutcome(
+                    "Android reported the $name completed. The globe imagery did not move. Try a different map gesture once, respecting the user's chosen method.",
+                    isError = true, unrepeatable = CHANGED_NOTHING,
+                )
+                null -> ToolOutcome("Did the $name; map movement could not be verified. Inspect the next screenshot.")
+            }
+        }
         return when (before?.let { check.changed(it, drawnIn = Pictures.around(drawn)) }) {
             true -> ToolOutcome("Did the $name; the screen changed.")
             null -> ToolOutcome("Did the $name. Check the next screenshot to see what it did.")
