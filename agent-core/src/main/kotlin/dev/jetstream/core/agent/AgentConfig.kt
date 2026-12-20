@@ -12,6 +12,8 @@ enum class Provider(val label: String, val host: String, val defaultModel: Strin
     OPENROUTER("OpenRouter", "openrouter.ai", "anthropic/claude-fable-5.2"),
 
     OPENAI("OpenAI", "api.openai.com", "gpt-6.1-terra"),
+    GEMINI("Gemini", "generativelanguage.googleapis.com", "gemini-helium"),
+    AZURE("Azure (self-provided)", "your configured Azure endpoint", ""),
 }
 
 data class AgentConfig(
@@ -40,6 +42,7 @@ data class AgentConfig(
     val priorityTier: Boolean = false,
     /** A reply that has not finished by then is given up on; long enough for a reply that draws a picture. */
     val replyTimeoutMs: Long = 45_000,
+    val azureEndpoint: String = "",
 ) {
     init {
         require(stepCap in 1..200) { "stepCap must be between 1 and 200" }

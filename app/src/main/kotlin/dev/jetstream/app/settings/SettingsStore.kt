@@ -46,7 +46,7 @@ enum class VoiceEngine(val label: String, val hint: String) {
 enum class SpeechSorting(val label: String, val hint: String) {
     SMALL_MODEL(
         "A small model from your provider",
-        "Claude Haiku with an Anthropic key, GPT-6 Luna with an OpenAI key. About 0.6 to 0.8 seconds per sentence.",
+        "Uses your selected provider when its key is saved, including Gemini and self-provided Azure resources. Azure uses your deployment.",
     ),
     JEV(
         "Jev, through OpenRouter",
@@ -62,6 +62,9 @@ data class AppSettings(
     /** Any model name OpenRouter lists; it is sent as typed. */
     val openRouterModel: String = Provider.OPENROUTER.defaultModel,
     val openAiModel: String = Provider.OPENAI.defaultModel,
+    val geminiModel: String = Provider.GEMINI.defaultModel,
+    val azureDeployment: String = Provider.AZURE.defaultModel,
+    val azureEndpoint: String = "",
     val effort: Effort = Effort.LOW,
     val fastMode: Boolean = false,
     /** Off where the model allows it: these tasks are short steps, and thinking adds a second to each. */
@@ -119,11 +122,14 @@ data class AppSettings(
         get() = when (provider) {
             Provider.OPENROUTER -> openRouterModel.trim().ifEmpty { Provider.OPENROUTER.defaultModel }
             Provider.OPENAI -> openAiModel.trim().ifEmpty { Provider.OPENAI.defaultModel }
+            Provider.GEMINI -> geminiModel.trim().ifEmpty { Provider.GEMINI.defaultModel }
+            Provider.AZURE -> azureDeployment.trim()
             Provider.ANTHROPIC -> model
         }
 
     fun agentConfig() = AgentConfig(
         model = activeModel,
+        azureEndpoint = azureEndpoint.trim(),
         provider = provider,
         effort = effort,
         fastMode = fastMode,
@@ -181,6 +187,9 @@ class SettingsStore(context: Context) {
             .putString("provider", s.provider.name)
             .putString("openRouterModel", s.openRouterModel)
             .putString("openAiModel", s.openAiModel)
+            .putString("geminiModel", s.geminiModel)
+            .putString("azureDeployment", s.azureDeployment)
+            .putString("azureEndpoint", s.azureEndpoint)
             .putString("model", s.model)
             .putString("effort", s.effort.name)
             .putBoolean("fastMode", s.fastMode)
@@ -221,6 +230,9 @@ class SettingsStore(context: Context) {
             model = prefs.getString("model", d.model)!!.takeIf { it in AgentConfig.MODELS } ?: d.model,
             openRouterModel = prefs.getString("openRouterModel", d.openRouterModel)!!,
             openAiModel = prefs.getString("openAiModel", d.openAiModel)!!,
+            geminiModel = prefs.getString("geminiModel", d.geminiModel)!!,
+            azureDeployment = prefs.getString("azureDeployment", d.azureDeployment)!!,
+            azureEndpoint = prefs.getString("azureEndpoint", d.azureEndpoint)!!,
             effort = runCatching { Effort.valueOf(prefs.getString("effort", d.effort.name)!!) }.getOrDefault(d.effort),
             fastMode = prefs.getBoolean("fastMode", d.fastMode),
             thinking = prefs.getBoolean("thinking", d.thinking),
@@ -288,6 +300,8 @@ class SettingsStore(context: Context) {
             Provider.ANTHROPIC -> "anthropic_api_key"
             Provider.OPENROUTER -> "openrouter_api_key"
             Provider.OPENAI -> "openai_api_key"
+            Provider.GEMINI -> "gemini_api_key"
+            Provider.AZURE -> "azure_api_key"
         }
     }
 }

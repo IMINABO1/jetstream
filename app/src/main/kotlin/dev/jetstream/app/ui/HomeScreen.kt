@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -168,7 +169,7 @@ private fun Onboarding(
             TextButton(onClick = { onDemoMode(true) }, modifier = Modifier.padding(start = 28.dp)) {
                 Text("No key yet? Watch a scripted demo instead")
             }
-            Row(Modifier.padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.padding(start = 28.dp)) {
                 Provider.entries.forEach { provider ->
                     TextButton(onClick = { onProvider(provider) }, enabled = provider != checklist.provider) {
                         Text(if (provider == checklist.provider) "Using ${provider.label}" else "Use ${provider.label}")
@@ -252,7 +253,7 @@ private fun DemoCard(canRun: Boolean, onRunDemo: (DemoScenario) -> Unit, onDemoM
             Spacer(Modifier.width(8.dp))
             FilledTonalButton(onClick = { onRunDemo(DemoScenario.SEARCH) }, enabled = canRun) { Text("Search demo") }
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { onDemoMode(false) }) { Text("Use Claude instead") }
+            TextButton(onClick = { onDemoMode(false) }) { Text("Use your model instead") }
         }
     }
 }
