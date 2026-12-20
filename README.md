@@ -56,6 +56,17 @@ Open JetStream and work down the **Get set up** checklist:
 
 Then tap **Ask JetStream** in the voice bar (or type in the app, or use the Quick Settings tile) and ask for something.
 
+### Gemini and SmartStudy (Azure)
+
+In Settings, select **Gemini** or **SmartStudy (Azure)** as the provider, then save its API key. Each provider has a separate encrypted key slot; switching providers keeps the other keys and model choices.
+
+- **Gemini:** enter a Google AI Studio API key and a model ID that supports images and function calling. The default is `gemini-helium`; you can enter another available model ID. Requests go directly to `generativelanguage.googleapis.com` using the native streaming GenerateContent API.
+- **SmartStudy:** enter your Azure API key. The default Responses endpoint is `https://smartstudy-oai.services.ai.azure.com/openai/v1/responses`, and the default deployment is `gpt-6.1-sol`. Both can be edited in Settings. The deployment must support Responses, image inputs and function calling.
+
+Both providers support screenshots, the existing device tools, streamed answers, and speech sorting using the selected model. Android speech recognition and text-to-speech work with either. The optional OpenAI transcription, speech repair and GPT-Live features still need a separate OpenAI key. Gemini Live is not part of this integration.
+
+The repository `.env` is for local scripts only; app credentials are entered in Settings. Neither new provider sends paid warm-up requests. Token counts are reported, but cost estimates remain unavailable until model pricing has been verified.
+
 Without a key, tap **No key yet? Watch a scripted demo instead** under step 3. The demos run the real device control with a fixed script standing in for the model, so no network request is made.
 
 | Phone, light theme | Tablet, dark theme |

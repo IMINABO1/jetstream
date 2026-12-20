@@ -1,5 +1,6 @@
 package dev.jetstream.core.openai
 
+import dev.jetstream.core.cancellableHttp
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import dev.jetstream.core.agent.AgentConfig
@@ -8,6 +9,7 @@ import dev.jetstream.core.agent.ModelErrorKind
 import dev.jetstream.core.agent.ModelException
 import dev.jetstream.core.agent.ModelSession
 import dev.jetstream.core.agent.ModelTurn
+import dev.jetstream.core.agent.Provider
 import dev.jetstream.core.agent.Part
 import dev.jetstream.core.agent.ReplyTiming
 import dev.jetstream.core.agent.StopKind
@@ -20,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -37,7 +40,7 @@ class OpenAiModelSession(
     private val http: OkHttpClient,
     private val apiKey: String,
     private val config: AgentConfig,
-    private val url: String = URL,
+    private val url: String = if (config.provider == Provider.SMARTSTUDY) config.smartStudyEndpoint else URL,
 ) : ModelSession {
 
     private var history: List<Any> = emptyList()
@@ -55,23 +58,27 @@ class OpenAiModelSession(
     }
 
     override suspend fun send(turn: UserTurn, onText: (String) -> Unit): ModelTurn {
+        if (config.provider == Provider.SMARTSTUDY) {
+            val endpoint = url.toHttpUrlOrNull()
+            if (endpoint == null || (!endpoint.isHttps && endpoint.host != "127.0.0.1" && endpoint.host != "localhost")) {
+                throw ModelException(ModelErrorKind.BAD_REQUEST, "Set a valid HTTPS SmartStudy Responses endpoint in Settings.")
+            }
+        }
         val input = history + items(turn)
         val request = Request.Builder().url(url)
-            .header("Authorization", "Bearer $apiKey")
+            .header(if (config.provider == Provider.SMARTSTUDY) "api-key" else "Authorization", if (config.provider == Provider.SMARTSTUDY) apiKey else "Bearer $apiKey")
             .post(JSON.writeValueAsBytes(body(input)).toRequestBody(MEDIA))
             .build()
         val started = System.nanoTime()
         var firstByteAt = 0L
         val response = try {
-            runInterruptible(Dispatchers.IO) {
-                http.newCall(request).execute().use { reply ->
-                    if (!reply.isSuccessful) throw failure(reply.code, reply.body?.string().orEmpty())
-                    read(reply.body!!.source(), onText) { if (firstByteAt == 0L) firstByteAt = System.nanoTime() }
-                }
+            cancellableHttp(http, request) { reply ->
+                if (!reply.isSuccessful) throw failure(reply.code, reply.body?.string().orEmpty(), config.provider.label)
+                read(reply.body!!.source(), onText) { if (firstByteAt == 0L) firstByteAt = System.nanoTime() }
             }
         } catch (e: IOException) {
             currentCoroutineContext().ensureActive()
-            throw ModelException(ModelErrorKind.NETWORK, "Could not reach OpenAI. Check the connection and try again.", e)
+            throw ModelException(ModelErrorKind.NETWORK, "Could not reach ${config.provider.label}. Check the connection and try again.", e)
         }
         val timing = ReplyTiming(
             firstByteMs = if (firstByteAt == 0L) 0 else (firstByteAt - started) / 1_000_000,
@@ -110,9 +117,9 @@ class OpenAiModelSession(
                 "response.completed", "response.incomplete" -> return event.path("response")
                 "response.failed" -> throw ModelException(
                     ModelErrorKind.SERVER,
-                    "OpenAI could not finish the reply: ${event.path("response").path("error").path("message").asText("no reason given")}",
+                    "${config.provider.label} could not finish the reply: ${event.path("response").path("error").path("message").asText("no reason given")}",
                 )
-                "error" -> throw ModelException(ModelErrorKind.SERVER, "OpenAI reported an error: ${event.path("message").asText()}")
+                "error" -> throw ModelException(ModelErrorKind.SERVER, "${config.provider.label} reported an error: ${event.path("message").asText()}")
             }
         }
         throw ModelException(ModelErrorKind.NETWORK, "The connection dropped before the model finished. Try again.")
@@ -123,13 +130,18 @@ class OpenAiModelSession(
         "instructions" to SystemPrompt.text(config.strictApprovals, config.spokenReplies, config.askBeforeDeleting),
         "input" to input,
         "tools" to TOOLS,
-        "reasoning" to mapOf("effort" to if (config.quickThinking) "none" else effort(config.effort)),
+        // SmartStudy's Sol deployment always reasons; its lowest supported effort is low.
+        "reasoning" to mapOf("effort" to if (config.quickThinking) {
+            if (config.provider == Provider.SMARTSTUDY) "low" else "none"
+        } else effort(config.effort)),
         "max_output_tokens" to MAX_OUTPUT_TOKENS,
         "stream" to true,
         "store" to false,
+        "include" to listOf("reasoning.encrypted_content"),
         // Sends every request with this prompt to the same cache, so the warm-up and the task share it.
         "prompt_cache_key" to CACHE_KEY,
-    ) + if (config.priorityTier) mapOf("service_tier" to "priority") else emptyMap()
+    ).let { if (config.provider == Provider.SMARTSTUDY) it - "prompt_cache_key" else it } +
+        if (config.priorityTier && config.provider == Provider.OPENAI) mapOf("service_tier" to "priority") else emptyMap()
 
     /** Tool results first, in the order the calls were made, then the new message. */
     private fun items(turn: UserTurn): List<Any> {
@@ -152,7 +164,7 @@ class OpenAiModelSession(
         is Part.Image -> mapOf(
             "type" to "input_image",
             "image_url" to "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(part.jpeg),
-            "detail" to "original",
+            "detail" to if (config.provider == Provider.SMARTSTUDY) "high" else "original",
         )
     }
 
@@ -197,7 +209,10 @@ class OpenAiModelSession(
             OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
         }
 
-        fun create(apiKey: String, config: AgentConfig): OpenAiModelSession = OpenAiModelSession(shared, apiKey, config)
+        private val azureShared: OkHttpClient by lazy { shared.newBuilder().followRedirects(false).build() }
+
+        fun create(apiKey: String, config: AgentConfig): OpenAiModelSession =
+            OpenAiModelSession(if (config.provider == Provider.SMARTSTUDY) azureShared else shared, apiKey, config)
 
         const val CACHE_KEY = "jetstream-agent"
 
@@ -234,24 +249,26 @@ class OpenAiModelSession(
 
         private fun effort(effort: Effort) = effort.name.lowercase()
 
-        internal fun failure(status: Int, body: String): ModelException {
+        internal fun failure(status: Int, body: String, provider: String = "OpenAI"): ModelException {
             val error = try {
                 JSON.readTree(body).path("error")
             } catch (e: IOException) {
                 null
             }
             val code = error?.path("code")?.asText().orEmpty()
-            val detail = error?.path("message")?.asText().orEmpty().take(200)
+            val detail = error?.path("message")?.asText().orEmpty()
+            val parameter = error?.path("param")?.takeUnless { it.isNull }?.asText().orEmpty()
+            val context = listOf("HTTP $status", code, parameter).filter { it.isNotBlank() }.joinToString(", ")
             return when {
-                status == 401 -> ModelException(ModelErrorKind.AUTH, "OpenAI rejected the API key. Check it in JetStream's settings.")
+                status == 401 -> ModelException(ModelErrorKind.AUTH, "$provider rejected the API key. Check it in JetStream's settings.")
                 status == 403 -> ModelException(ModelErrorKind.PERMISSION, "This API key is not allowed to use the selected model.")
                 status == 404 -> ModelException(ModelErrorKind.BAD_REQUEST, "The selected model was not found. Pick another in settings.")
                 status == 429 && ("exhausted" in code || "limit_exceeded" in code || "quota" in code) ->
-                    ModelException(ModelErrorKind.PERMISSION, "The OpenAI account is out of credit or over its spending limit.")
+                    ModelException(ModelErrorKind.PERMISSION, "The $provider account is out of credit or over its spending limit.")
                 status == 429 -> ModelException(ModelErrorKind.RATE_LIMIT, "Rate limit reached. Wait a moment and try again.")
-                status == 503 -> ModelException(ModelErrorKind.OVERLOADED, "OpenAI is overloaded right now. Try again shortly.")
-                status >= 500 -> ModelException(ModelErrorKind.SERVER, "OpenAI had a server error. Try again shortly.")
-                else -> ModelException(ModelErrorKind.BAD_REQUEST, "OpenAI did not accept the request: $detail")
+                status == 503 -> ModelException(ModelErrorKind.OVERLOADED, "$provider is overloaded right now. Try again shortly.")
+                status >= 500 -> ModelException(ModelErrorKind.SERVER, "$provider had a server error. Try again shortly.")
+                else -> ModelException(ModelErrorKind.BAD_REQUEST, "$provider did not accept the request ($context): $detail")
             }
         }
     }

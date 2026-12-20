@@ -89,8 +89,10 @@ interface ModelSession {
 /** The session for whichever provider [config] names. */
 object ModelSessions {
     fun create(apiKey: String, config: AgentConfig): ModelSession = when (config.provider) {
+        Provider.GEMINI -> dev.jetstream.core.gemini.GeminiModelSession.create(apiKey, config)
+        Provider.SMARTSTUDY -> dev.jetstream.core.openai.OpenAiModelSession.create(apiKey, config)
         Provider.OPENAI -> dev.jetstream.core.openai.OpenAiModelSession.create(apiKey, config)
-        else -> dev.jetstream.core.claude.ClaudeModelSession.create(apiKey, config)
+        Provider.ANTHROPIC, Provider.OPENROUTER -> dev.jetstream.core.claude.ClaudeModelSession.create(apiKey, config)
     }
 }
 

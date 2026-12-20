@@ -324,7 +324,14 @@ class AgentRuntime(
             JudgeChoice.HAIKU,
             JudgeChoice.LUNA,
         )
-        val judge = choices.firstNotNullOfOrNull { choice -> settings.apiKey(choice.provider)?.let { Judges.create(choice, it) } }
+        val selectedJudge = if (current.speechSorting == SpeechSorting.JEV && settings.apiKey(Provider.OPENROUTER) != null) null else settings.apiKey(current.provider)?.let { key ->
+            when (current.provider) {
+                Provider.GEMINI -> dev.jetstream.core.gemini.GeminiJudge.create(key, current.activeModel)
+                Provider.SMARTSTUDY -> dev.jetstream.core.triage.SmartStudyJudge.create(key, current.activeModel, current.agentConfig().smartStudyEndpoint)
+                else -> null
+            }
+        }
+        val judge = selectedJudge ?: choices.firstNotNullOfOrNull { choice -> settings.apiKey(choice.provider)?.let { Judges.create(choice, it) } }
         val repair = settings.apiKey(Provider.OPENAI)?.takeIf { current.repairSpeech }?.let { Judges.repair(JudgeChoice.LUNA, it) }
         return Triage(judge, repair = repair)
     }
@@ -780,8 +787,11 @@ class AgentRuntime(
         if (current.engine != Engine.CLAUDE) return
         val key = settings.apiKey() ?: return
         scope.launch {
-            if (current.provider == Provider.OPENAI) OpenAiModelSession.warm(key, current.agentConfig())
-            else ClaudeModelSession.warm(key, current.agentConfig())
+            when (current.provider) {
+                Provider.OPENAI -> OpenAiModelSession.warm(key, current.agentConfig())
+                Provider.ANTHROPIC, Provider.OPENROUTER -> ClaudeModelSession.warm(key, current.agentConfig())
+                Provider.GEMINI, Provider.SMARTSTUDY -> Unit
+            }
         }
     }
 
@@ -1032,6 +1042,12 @@ class AgentRuntime(
                 running = null
                 duplex?.cancel()
                 Log.i(TAG, "task ended: " + describe(outcome))
+                if (outcome is AgentOutcome.Failed) {
+                    // Logcat limits each entry by bytes; small chunks also fit non-ASCII error messages.
+                    outcome.message.chunked(800).forEachIndexed { index, part ->
+                        Log.e(TAG, "task error [${index + 1}]: $part")
+                    }
+                }
                 // A conversation the provider has rejected would fail the same way on every later request.
                 if (outcome is AgentOutcome.Failed && loop === agent) loop = null
                 val acted = taskSteps.any { it.tools.isNotEmpty() } || taskRepeated != null
